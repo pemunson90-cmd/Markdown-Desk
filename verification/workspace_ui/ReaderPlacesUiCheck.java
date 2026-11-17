@@ -32,7 +32,7 @@ public final class ReaderPlacesUiCheck {
   invoke(h,method,new Class<?>[0]);
  }
  static void save(WorkspaceHarness h,boolean named,String label)throws Exception {
-  invoke(h,"saveReaderAnchor",new Class<?>[]{boolean.class,String.class},named,label);
+  invoke(h,"saveReaderAnchor",new Class<?>[]{boolean.class,String.class,Integer.class},named,label,null);
  }
  static WorkspaceHarness.AlertDialog current(WorkspaceHarness h)throws Exception {
   Field f=WorkspaceHarness.class.getDeclaredField("readerDialog");f.setAccessible(true);
@@ -87,6 +87,34 @@ public final class ReaderPlacesUiCheck {
       "remove only named bookmark, keeping existing saved reading place");
   yes(provider.queries==0&&provider.takes==0,"bookmarks never touch provider document bytes");
  }
+ static void readAndSplit()throws Exception {
+  readerPrefs=new WorkspaceUiCheck.Prefs();
+  WorkspaceHarness h=create(true);
+  h.setMode(WorkspaceHarness.MODE_PREVIEW,false);
+  int readingOffset=h.editor.text.indexOf("## Next");
+  call(h,"showReaderPlaces");settle(h);
+  yes(dialog(h).message.contains("Scroll to a passage"),"Read bookmark guidance matches the visible passage");
+  dialog(h).getButton(-1).tap();
+  yes(h.preview.script.contains("mdSourceAtViewport()")&&h.preview.script.contains("current-page"),
+      "capture asks the acknowledged reading page for its viewport offset");
+  h.preview.reply(Integer.toString(readingOffset));
+  WorkspaceHarness.AlertDialog naming=dialog(h);
+  ((EditText)naming.customView).setText("Read bookmark");
+  naming.getButton(-1).tap();settle(h);
+  yes(state(h).bookmarks.get(0).anchor.offset==readingOffset,"saved bookmark follows viewport and ignores stale source cursor");
+  call(h,"showReaderPlaces");settle(h);
+  dialog(h).item(0);settle(h);
+  yes(h.mode==WorkspaceHarness.MODE_PREVIEW&&h.previewJump==readingOffset&&h.editor.selection==15,
+      "opening bookmark in Read scrolls to the verified passage and keeps Read and source cursor");
+  h.setMode(WorkspaceHarness.MODE_SPLIT,false);
+  h.editor.selection=6;
+  call(h,"promptReaderBookmark");
+  naming=dialog(h);
+  ((EditText)naming.customView).setText("Split bookmark");
+  naming.getButton(-1).tap();settle(h);
+  yes(state(h).bookmarks.stream().anyMatch(b->b.label.equals("Split bookmark")&&b.anchor.offset==6),
+      "Split bookmark keeps source-cursor behavior");
+ }
  static void refusalsAndStaleness()throws Exception {
   // Independent scenario must not inherit the prior saved reading place.
   readerPrefs=new WorkspaceUiCheck.Prefs();
@@ -95,8 +123,26 @@ public final class ReaderPlacesUiCheck {
   yes(unsaved.error.contains("Open a saved document"),"unsaved doc refuses reader metadata");
   WorkspaceHarness h=create(true);
   h.mode=1;save(h,false,null);
-  yes(h.error.contains("Switch to Write"),"Read mode never silently saves stale source cursor");
+  yes(h.error.contains("reading position is unavailable"),"Read mode never silently saves stale source cursor");
   yes(state(h)==null,"refused Read-mode capture is not persisted");
+  call(h,"promptReaderBookmark");
+  h.preview.reply("null");
+  yes(current(h)==null&&h.error.contains("reading position is unavailable"),"invalid DOM reply does not open name entry");
+  call(h,"promptReaderBookmark");
+  h.previewPage=new WorkspaceHarness.PreviewPage();
+  h.preview.reply("0");
+  yes(current(h)==null&&h.error.contains("reading page changed"),"a replaced DOM page cannot authorize capture");
+  call(h,"promptReaderBookmark");
+  h.setMode(WorkspaceHarness.MODE_EDIT,false);
+  h.setMode(WorkspaceHarness.MODE_PREVIEW,false);
+  h.preview.reply("0");
+  yes(current(h)==null&&state(h)==null,"Read route ABA retires a pending viewport capture");
+  call(h,"promptReaderBookmark");h.preview.reply("0");
+  WorkspaceHarness.AlertDialog naming=dialog(h);
+  ((EditText)naming.customView).setText("Stale");
+  h.sourceNavigationRevision++;
+  naming.getButton(-1).tap();settle(h);
+  yes(state(h)==null,"source revision change before confirmation prevents bookmark save");
   h.mode=0;
   call(h,"showReaderPlaces");h.pause();settle(h);
   yes(current(h)==null,"pause discards stale asynchronous reading dialog");
@@ -111,7 +157,7 @@ public final class ReaderPlacesUiCheck {
  }
  public static void main(String[] args){
   try{
-   normal();refusalsAndStaleness();
+   normal();readAndSplit();refusalsAndStaleness();
    System.out.println("Reading places actual UI: "+checks+" checks PASS; exact Activity actions and reader store");
    System.exit(0);
   }catch(Throwable failure){failure.printStackTrace();System.exit(1);}

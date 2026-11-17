@@ -49,3 +49,5 @@ listener on the real loader ticket signal. An observer records local tab capture
 recovery/session scheduling and two queued writes before releasing cancellation.
 The original cancel-first order fails; the local-save-first order passes. The
 fixture uses its own recording CancellationSignal boundary, not a common stub edit.
+
+Reader bookmark continuity (2026-11-17): the current actual-method/store fixture now passes 48 reader-place checks, plus the existing 123 workspace and 36 Favorites checks. Read captures the acknowledged rendered viewport's source block and restores a resolved bookmark in Read. Write/Split retain cursor capture. Invalid JavaScript values do not silently fall back to the hidden editor cursor; stale page, source, tab and route callbacks or confirmation actions cannot save/navigate. These are modeled host checks with real anchor/store logic, not physical WebView/Fold acceptance.

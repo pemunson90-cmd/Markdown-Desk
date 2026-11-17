@@ -7,7 +7,9 @@ import java.util.concurrent.*;
 public class MainActivity {
     static final int MODE_EDIT=0,MODE_PREVIEW=1;
     long sourceNavigationRevision=1,sourceRouteRevision=1;
-    int activeTab=0,scrolled=-1;
+    int activeTab=0,scrolled=-1,previewScrolled=-1,mode=MODE_EDIT;
+    void setMode(int next,boolean keyboard){mode=next;sourceRouteRevision++;}
+    void scrollPreviewToSourceOffset(int offset){previewScrolled=offset;}
     boolean locked, destroyed;
     List<DocumentTab> tabs=new ArrayList<>(List.of(new DocumentTab()));
     Editor editor=new Editor();
@@ -71,6 +73,15 @@ public class MainActivity {
         AlertDialog page=a.editorSearchPageDialog;a.editorSearchDialog=new AlertDialog();AlertDialog root=a.editorSearchDialog;
         a.cancelEditorSearch();check(page.dismissed && root.dismissed && a.editorSearchSession==null,"pause closes search dialogs and session");
         a=setup("cat");a.findNext("[",regex,status);a.delivered();check(!status.text.equals("Searching…"),"regex error surfaced");
+        a=setup("alpha beta");a.mode=MODE_PREVIEW;a.findNext("beta",literal,status);a.delivered();
+        check(a.mode==MODE_PREVIEW && a.previewScrolled==6 && a.scrolled==-1 && a.editor.start==6,"Find stays Read with source range");
+        check(status.text.contains("source matches"),"Read search semantics explicit");
+        a.locked=true;a.findNext("alpha",literal,status);a.delivered();
+        check(a.mode==MODE_PREVIEW && a.previewScrolled==0,"locked document remains searchable in Read");
+        a.replaceOne("alpha","blocked",literal,status);check(a.mode==MODE_PREVIEW && a.editor.text.equals("alpha beta"),"locked replace leaves Read intact");a.locked=false;
+        a.showSearchMatches("alpha",literal,status);a.delivered();AlertDialog.last.items.click(null,0);
+        check(a.mode==MODE_PREVIEW && a.previewScrolled==0 && a.editor.end==5,"All Matches stays Read");
+        a.replaceOne("alpha","first",literal,status);a.delivered();check(a.mode==MODE_EDIT && a.editor.text.equals("first beta"),"explicit replacement opens Write");
         System.out.println("PASS actual Activity callbacks: matching, paging, range/scroll and nine stale-edit guards");
     }
 }

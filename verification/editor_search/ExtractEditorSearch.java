@@ -4,7 +4,7 @@ import java.util.*;
 public final class ExtractEditorSearch {
     public static void main(String[] args)throws Exception {
         ParsedJavaSource source=ParsedJavaSource.parse(Path.of(args[0]));
-        Set<String> wanted=new HashSet<>(List.of("cancelEditorSearch","editorSearchDialog","editorSearchPageDialog","editorPendingReplacement","editorReplacementRevision","editorSearchGeneration","editorSearchSession","editorSearchDebounce","editorLastQuery","editorLastOptions","editorLastRevision","editorLastEmpty","EDITOR_SEARCH_WORKER","editorSearchWorker","sameEditorQuery","updateSearchCount","runEditorSearch","editorSearchCurrent","applyEditorSearch","showEditorSearchPage","clearSearchHighlights","findNext","showSearchMatches","replaceOne","replaceAll"));
+        Set<String> wanted=new HashSet<>(List.of("cancelEditorSearch","editorSearchDialog","editorSearchPageDialog","editorPendingReplacement","editorReplacementRevision","editorSearchGeneration","editorSearchSession","editorSearchDebounce","editorLastQuery","editorLastOptions","editorLastRevision","editorLastEmpty","EDITOR_SEARCH_WORKER","editorSearchWorker","sameEditorQuery","updateSearchCount","runEditorSearch","editorSearchCurrent","applyEditorSearch","navigateEditorSearchMatch","showEditorSearchPage","clearSearchHighlights","findNext","showSearchMatches","replaceOne","replaceAll"));
         StringBuilder members=new StringBuilder();
         for(Tree t:source.unit.getTypeDecls())if(t instanceof ClassTree)for(Tree m:((ClassTree)t).getMembers()){
             String name=m instanceof MethodTree?((MethodTree)m).getName().toString():m instanceof VariableTree?((VariableTree)m).getName().toString():"";

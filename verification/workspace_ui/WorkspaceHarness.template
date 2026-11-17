@@ -3,6 +3,8 @@ import java.io.*;import android.content.*;import android.view.*;import android.w
 class WorkspaceBase {protected void onPause(){}protected void onDestroy(){}}
 final class WorkspaceHarness extends WorkspaceBase {
  void cancelWorkspaceSearch() {}
+ void cancelEditorSearch() {}
+ AlertDialog editorSearchDialog;
  void refreshFavoriteIndicators() { favoriteRefreshes++; }
  int favoriteRefreshes;String favoriteIndicatorUri;
  void showWorkspaceSearch(WorkspaceRootStore.Root root,String literal){throw new AssertionError("Search UI belongs to actual workspace_search_ui fixture");}
@@ -25,7 +27,14 @@ final class WorkspaceHarness extends WorkspaceBase {
  WorkspaceHarness(Context application){this.application=application;}Context getApplicationContext(){return application;}boolean isFinishing(){return finishing;}boolean isDestroyed(){return destroyed;}int dp(int value){return value;}Object matchWrap(){return null;}void showError(String value){error=value;}String message(Exception e){return e.getMessage();}void startActivityForResult(Intent p,int request){picker=p;pickerRequest=request;}
  Button createPillButton(String label,String description,View.OnClickListener listener){Button b=new Button(this);b.text=label;b.description=description;b.click=listener;buttons.add(b);return b;}View workspaceAction(String label,String description,View.OnClickListener listener){Button b=new Button(this);b.text=label;b.description=description;b.click=listener;return b;}void openDocument(Uri uri,int flags,boolean existing){opens++;opened=uri;openFlags=flags;openExisting=existing;}
  static class DocumentPrint {static void cancel(Object a){}}
- static class Preview {void destroy(){}}
+ static class PreviewPage {String token="current-page";}
+ static class Preview {
+  String script;
+  java.util.function.Consumer<String> callback;
+  void evaluateJavascript(String script,java.util.function.Consumer<String> callback){this.script=script;this.callback=callback;}
+  void reply(String value){var reply=callback;callback=null;reply.accept(value);}
+  void destroy(){}
+ }
  final List<String> pauseTrace=Collections.synchronizedList(new ArrayList<>());
  final Preview preview=new Preview();void captureActiveTab(){pauseTrace.add("capture");}void writeRecoveryNow(){pauseTrace.add("recovery");io.execute(()->{});}void writeSessionNow(){pauseTrace.add("session");io.execute(()->{});}void stopStatistics(){}void stopPreview(){}
  /* MEMBERS */
@@ -34,17 +43,25 @@ final class WorkspaceHarness extends WorkspaceBase {
     int activeTab=-1; Uri currentUri; final List<DocumentTab> tabs=new ArrayList<>();
     static final int MODE_EDIT=0,MODE_SPLIT=2;
     int mode=MODE_EDIT;
+    long sourceNavigationRevision,sourceRouteRevision;
+    PreviewPage previewPage=new PreviewPage();
+    boolean previewReady=true;
+    int previewJump=-1;
+    boolean previewScrollIsCurrent(){return previewReady;}
+    String previewDomGuard(PreviewPage page){return "document.readyState==='complete'&&document.documentElement.getAttribute('data-md-preview')==='"+page.token+"'";}
+    void scrollPreviewToSourceOffset(int offset){previewJump=offset;}
     static final class ReaderEditor {
         StringBuilder text=new StringBuilder("## Opening\\nThis is a reading place.\\n");
         int selection,visible;
         StringBuilder getText(){return text;}
         int getSelectionStart(){return selection;}
+        int length(){return text.length();}
         void setSelection(int position){selection=position;}
         void post(Runnable action){action.run();}
         void bringPointIntoView(int point){visible=point;}
     }
     final ReaderEditor editor=new ReaderEditor();
-    void setMode(int mode,boolean focus){this.mode=mode;}
+    void setMode(int mode,boolean focus){if(this.mode!=mode)sourceRouteRevision++;this.mode=mode;}
 
  void add(){LinearLayout actions=new LinearLayout(this);addWorkspaceFolderActions(actions);((Button)actions.children.get(0)).tap();}
  void tapWorkspaceAction(String title){

@@ -3971,19 +3971,19 @@ public class MainActivity extends Activity {
         dialog.show();
     }
 
-    private void saveReaderAnchor(boolean bookmark,String label) {
+    private void saveReaderAnchor(boolean bookmark,String label,Integer readingOffset) {
         if(this.currentUri==null||this.activeTab<0||this.activeTab>=this.tabs.size()){
             showError("Open a saved document before saving a reading place.");return;
         }
-        if(this.mode==MODE_PREVIEW){
-            showError("Switch to Write or Split, place the cursor at the text you want, then save your place.");return;
+        if(this.mode==MODE_PREVIEW && readingOffset==null){
+            showError("The reading position is unavailable. Wait for the page to finish, then try again.");return;
         }
         invalidateReaderActions();
         final long request=this.readerRequest;
         final DocumentTab tab=this.tabs.get(this.activeTab);
         final String tabId=tab.id,uri=this.currentUri.toString();
         final String source=this.editor.getText().toString();
-        final int offset=Math.max(0,Math.min(source.length(),this.editor.getSelectionStart()));
+        final int offset=readingOffset!=null?readingOffset:Math.max(0,Math.min(source.length(),this.editor.getSelectionStart()));
         final android.content.Context application=getApplicationContext();
         this.io.execute(()->{
             try{
@@ -4010,11 +4010,43 @@ public class MainActivity extends Activity {
         if(this.currentUri==null||this.activeTab<0||this.activeTab>=this.tabs.size()){
             showError("Open a saved document first.");return;
         }
-        if(this.mode==MODE_PREVIEW){
-            showError("Switch to Write or Split and position the cursor before bookmarking.");return;
-        }
         invalidateReaderActions();
         final long request=this.readerRequest;
+        final String tabId=this.tabs.get(this.activeTab).id,uri=this.currentUri.toString();
+        final long revision=this.sourceNavigationRevision, route=this.sourceRouteRevision;
+        if(this.mode!=MODE_PREVIEW){
+            showReaderBookmarkName(request,tabId,uri,revision,route,null);
+            return;
+        }
+        if(!previewScrollIsCurrent()){
+            showError("The reading position is unavailable. Wait for the page to finish, then try again.");
+            return;
+        }
+        final PreviewPage page=this.previewPage;
+        this.preview.evaluateJavascript("(function(){if(" + previewDomGuard(page)
+                + "&&window.mdSourceAtViewport){return window.mdSourceAtViewport();}return null;})()", value->{
+            if(!readerBookmarkCurrent(request,tabId,uri,revision,route))return;
+            if(page!=this.previewPage || !previewScrollIsCurrent()){
+                showError("The reading page changed. Open Bookmarks and try again.");
+                return;
+            }
+            int offset=-1;
+            try { if(value!=null)offset=Integer.parseInt(value); }
+            catch(NumberFormatException invalid){ /* Never substitute the source cursor. */ }
+            if(offset<0 || offset>this.editor.length()){
+                showError("The reading position is unavailable. Wait for the page to finish, then try again.");
+                return;
+            }
+            showReaderBookmarkName(request,tabId,uri,revision,route,offset);
+        });
+    }
+
+    private boolean readerBookmarkCurrent(long request,String tabId,String uri,long revision,long route) {
+        return readerActionCurrent(request,tabId,uri)
+                && revision==this.sourceNavigationRevision && route==this.sourceRouteRevision;
+    }
+
+    private void showReaderBookmarkName(long request,String tabId,String uri,long revision,long route,Integer readingOffset) {
         final EditText input=new EditText(this);
         input.setSingleLine(true);
         input.setTextColor(this.palette.text);
@@ -4022,19 +4054,22 @@ public class MainActivity extends Activity {
         input.setHint("Bookmark name");
         input.setContentDescription("Name for reading bookmark");
         input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(80)});
-        final String tabId=this.tabs.get(this.activeTab).id,uri=this.currentUri.toString();
         AlertDialog dialog=historyDialogBuilder("Bookmark this place")
-            .setMessage("Bookmarks use the source cursor, not an estimated reading-screen scroll position.")
+            .setMessage(readingOffset==null?"Bookmarks use the source cursor.":"Bookmark the passage at the top of the reading view.")
             .setView(input)
             .setPositiveButton("Save",null)
             .setNegativeButton("Cancel",null).create();
         readerDialogShow(dialog);
         dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener(view->{
-            if(!readerActionCurrent(request,tabId,uri))return;
+            if(!readerBookmarkCurrent(request,tabId,uri,revision,route)){
+                dialog.dismiss();
+                showError("The document or reading mode changed. Open Bookmarks and try again.");
+                return;
+            }
             String label=input.getText().toString().trim();
             if(label.isEmpty()){input.setError("Enter a bookmark name");return;}
             dialog.dismiss();
-            saveReaderAnchor(true,label);
+            saveReaderAnchor(true,label,readingOffset);
         });
     }
 
@@ -4057,30 +4092,31 @@ public class MainActivity extends Activity {
     private void navigateReaderAnchor(ReaderAnchor.Anchor anchor,long request,String tabId,String uri) {
         if(!readerActionCurrent(request,tabId,uri))return;
         final String source=this.editor.getText().toString();
+        final long revision=this.sourceNavigationRevision,route=this.sourceRouteRevision;
         this.io.execute(()->{
             try{
                 ReaderAnchor.Resolution result=ReaderAnchor.resolve(anchor,source,()->{
                     if(Thread.currentThread().isInterrupted())throw new IOException("Reading-place search interrupted");
                 });
                 this.main.post(()->{
-                    if(!readerActionCurrent(request,tabId,uri))return;
+                    if(!readerBookmarkCurrent(request,tabId,uri,revision,route))return;
                     if(!this.editor.getText().toString().equals(source)){
                         showError("The document changed. Open Reading places again to verify the new text.");return;
                     }
                     if(result.status==ReaderAnchor.Status.UNRESOLVED){
                         showError("That passage moved or changed too much to locate safely.");return;
                     }
-                    if(this.mode==MODE_PREVIEW)setMode(MODE_EDIT,false);
                     int offset=result.offset;
+                    if(this.mode==MODE_PREVIEW){scrollPreviewToSourceOffset(offset);return;}
                     this.editor.setSelection(offset);
                     this.editor.post(()->{
-                        if(readerActionCurrent(request,tabId,uri)
+                        if(readerBookmarkCurrent(request,tabId,uri,revision,route)
                             &&this.editor.getText().toString().equals(source))
                             this.editor.bringPointIntoView(offset);
                     });
                 });
             }catch(Exception failure){
-                this.main.post(()->{if(readerActionCurrent(request,tabId,uri))
+                this.main.post(()->{if(readerBookmarkCurrent(request,tabId,uri,revision,route))
                     showError("Reading place could not be verified.\\n\\n"+message(failure));});
             }
         });
@@ -4214,7 +4250,9 @@ public class MainActivity extends Activity {
                             if(readerActionCurrent(request,tabId,uri))promptReaderBookmark();
                         })
                         .setNegativeButton("Close",null);
-                    if(labels.length==0)builder.setMessage("No bookmarks yet. In Write or Split, place the cursor and tap ☆ Bookmark this spot.");
+                    if(labels.length==0)builder.setMessage(this.mode==MODE_PREVIEW
+                            ?"No bookmarks yet. Scroll to a passage and tap ☆ Bookmark this spot."
+                            :"No bookmarks yet. Place the cursor and tap ☆ Bookmark this spot.");
                     else {
                         builder.setItems(labels,(d,index)->{
                             if(!readerActionCurrent(request,tabId,uri))return;
@@ -6551,11 +6589,17 @@ public class MainActivity extends Activity {
         final Object searchSession = this.editorSearchSession;
         this.editorSearchGeneration++;
         this.editorLastEmpty = -1;
-        ensureEditor(false);
+        if (this.mode != MODE_PREVIEW) ensureEditor(false);
         final DocumentTab searchTab = (this.activeTab >= 0 && this.activeTab < this.tabs.size()) ? this.tabs.get(this.activeTab) : null;
         LinearLayout linearLayout = new LinearLayout(this);
         linearLayout.setOrientation(MODE_PREVIEW);
         linearLayout.setPadding(dp(20), dp(4), dp(20), MODE_EDIT);
+        if (this.mode == MODE_PREVIEW) {
+            TextView explanation = new TextView(this);
+            explanation.setText("Searches Markdown source, including syntax. In Read, Find jumps to the containing block. Replacements use Write.");
+            explanation.setTextColor(this.palette.text);
+            linearLayout.addView(explanation, matchWrap());
+        }
         final EditText editText = new EditText(this);
         editText.setHint("Find");
         editText.setSingleLine(true);
@@ -6592,12 +6636,13 @@ public class MainActivity extends Activity {
         button.setText("All matches");
         button.setAllCaps(false);
         final Button button2 = new Button(this);
-        button2.setText(R.string.replace_all);
+        if (this.mode == MODE_PREVIEW) button2.setText("Replace all in Write");
+        else button2.setText(R.string.replace_all);
         button2.setAllCaps(false);
         linearLayout3.addView(button, new LinearLayout.LayoutParams(MODE_EDIT, -2, 1.0f));
         linearLayout3.addView(button2, new LinearLayout.LayoutParams(MODE_EDIT, -2, 1.0f));
         linearLayout.addView(linearLayout3, matchWrap());
-        final AlertDialog alertDialogCreate = new AlertDialog.Builder(this).setTitle("Find and replace").setView(linearLayout).setPositiveButton("Find next", (DialogInterface.OnClickListener) null).setNegativeButton("Close", (DialogInterface.OnClickListener) null).setNeutralButton("Replace", (DialogInterface.OnClickListener) null).create();
+        final AlertDialog alertDialogCreate = new AlertDialog.Builder(this).setTitle(this.mode == MODE_PREVIEW ? "Find in Markdown source" : "Find and replace").setView(linearLayout).setPositiveButton("Find next", (DialogInterface.OnClickListener) null).setNegativeButton("Close", (DialogInterface.OnClickListener) null).setNeutralButton(this.mode == MODE_PREVIEW ? "Replace in Write" : "Replace", (DialogInterface.OnClickListener) null).create();
         final Runnable runnable = new Runnable() { // from class: com.example.markdowndesk.MainActivity$$ExternalSyntheticLambda11
             @Override // java.lang.Runnable
             public final void run() {
@@ -6775,6 +6820,7 @@ public class MainActivity extends Activity {
         if (this.editorPendingReplacement == this.editorSearchGeneration) {
             status.setText("Replacement in progress. Wait or change the query to cancel."); return;
         }
+        if ((action == 3 || action == 4) && this.mode == MODE_PREVIEW) setMode(MODE_EDIT, false);
         final Object session = this.editorSearchSession;
         final DocumentTab tab = this.tabs.get(this.activeTab);
         final long revision = this.sourceNavigationRevision, route = this.sourceRouteRevision, request = ++this.editorSearchGeneration;
@@ -6834,9 +6880,7 @@ public class MainActivity extends Activity {
                     if (selectionStart != this.editor.getSelectionStart() || selectionEnd != this.editor.getSelectionEnd()) {
                         status.setText("Selection changed. Tap Find next again."); return;
                     }
-                    this.editor.setSelection(answer.next.start, answer.next.end);
-                    this.editorLastEmpty = answer.next.start == answer.next.end ? answer.next.start : -1;
-                    scrollEditorToOffset(answer.next.start, false);
+                    navigateEditorSearchMatch(answer.next);
                 } else if (action == 2 && answer.total > 0) {
                     showEditorSearchPage(answer, source, query, options, status, pageStart, session, tab, revision, route, request);
                 }
@@ -6850,12 +6894,19 @@ public class MainActivity extends Activity {
                 && this.activeTab >= 0 && this.activeTab < this.tabs.size() && this.tabs.get(this.activeTab) == tab;
     }
 
+    private void navigateEditorSearchMatch(SearchEngine.Match match) {
+        this.editor.setSelection(match.start, match.end);
+        this.editorLastEmpty = match.start == match.end ? match.start : -1;
+        if (this.mode == MODE_PREVIEW) scrollPreviewToSourceOffset(match.start);
+        else scrollEditorToOffset(match.start, false);
+    }
+
     private void applyEditorSearch(EditorSearch.Result result, String query, TextView status) {
         clearSearchHighlights();
         for (SearchEngine.Match match : result.highlights)
             if (match.start != match.end) this.editor.getText().setSpan(new SearchHighlightSpan(this.palette.accentSoft), match.start, match.end, 33);
-        status.setText(query.isEmpty() ? "" : result.total + (result.total == 1 ? " match" : " matches")
-                + (result.total > EditorSearch.HIGHLIGHT_LIMIT ? " · first 500 highlighted; All matches is paged" : ""));
+        status.setText(query.isEmpty() ? "" : result.total + (this.mode == MODE_PREVIEW ? " source matches · Read jumps to the containing block" : result.total == 1 ? " match" : " matches")
+                + (this.mode != MODE_PREVIEW && result.total > EditorSearch.HIGHLIGHT_LIMIT ? " · first 500 highlighted; All matches is paged" : ""));
     }
 
     private void showEditorSearchPage(EditorSearch.Result result, String source, String query,
@@ -6870,9 +6921,7 @@ public class MainActivity extends Activity {
                 .setItems(labels, (dialog, index) -> {
                     if (!editorSearchCurrent(session, tab, revision, route, request)) { status.setText("Document or search changed. Search again."); return; }
                     SearchEngine.Match match = result.page.get(index);
-                    this.editor.setSelection(match.start, match.end);
-                    this.editorLastEmpty = match.start == match.end ? match.start : -1;
-                    scrollEditorToOffset(match.start, false);
+                    navigateEditorSearchMatch(match);
                 }).setNegativeButton("Close", null);
         if (start + labels.length < result.total) builder.setPositiveButton("Next page", (dialog, which) -> {
             if (editorSearchCurrent(session, tab, revision, route, request)) runEditorSearch(query, options, status, 2, null, start + EditorSearch.PAGE_SIZE);
