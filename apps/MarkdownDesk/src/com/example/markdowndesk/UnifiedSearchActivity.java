@@ -46,7 +46,10 @@ public final class UnifiedSearchActivity extends Activity {
     private LinearLayout root,results,filters,archiveFilters,noteFilters,folderFilters;
     private Button stopSearch,filterToggle;
     private TextView searchStatus,filterSummary;
-    private String runningScope;
+    private String runningScope,appliedTerm;
+    private boolean moreMessagesAvailable,moreNotesAvailable,messagePagePending,notePagePending;
+    private boolean messagePageFailed,notePageFailed;
+    private final List<Button> pageControls=new ArrayList<>();
     private List<String> appliedFilters;
     private int indexedMatches;
     private boolean moreIndexedMatches,searchIncomplete;
@@ -242,7 +245,7 @@ public final class UnifiedSearchActivity extends Activity {
             @Override public void onTextChanged(CharSequence s,int start,int before,int count){refreshFilterSummary();}
             @Override public void afterTextChanged(android.text.Editable value){}
         };
-        for(EditText field:new EditText[]{speaker,fromDate,toDate,noteTag})
+        for(EditText field:new EditText[]{query,speaker,fromDate,toDate,noteTag})
             field.addTextChangedListener(filterText);
         refreshFilterSummary();
         results=stack();content.addView(results);
@@ -273,8 +276,10 @@ public final class UnifiedSearchActivity extends Activity {
     }
     private List<String> filterState(UnifiedSearchScope selected,List<String> labels){
         List<String> state=new ArrayList<>(labels);
+        state.add(query.getText().toString().trim());
         state.add(selected.name());
-        state.add(Integer.toString(selected.includesFolder()?folder.getSelectedItemPosition():0));
+        int index=folder.getSelectedItemPosition()-1;
+        state.add(selected.includesFolder()&&index>=0&&index<roots.size()?roots.get(index).root.uri.toString():"");
         return state;
     }
     private void refreshFilterSummary(){
@@ -285,7 +290,7 @@ public final class UnifiedSearchActivity extends Activity {
         List<String> active=filterLabels(selected);
         boolean changed=appliedFilters!=null&&!appliedFilters.equals(filterState(selected,active));
         String summary=String.join(" · ",active);
-        if(changed)summary="Filters changed. Tap Search to apply."+
+        if(changed)summary="Search settings changed. Tap Search to apply; current results are unchanged."+
                 (summary.isEmpty()?"":"\n"+summary);
         filterSummary.setText(summary);
         filterSummary.setVisibility(summary.isEmpty()?View.GONE:View.VISIBLE);
@@ -311,21 +316,23 @@ public final class UnifiedSearchActivity extends Activity {
         .setMessage(ex.getMessage()==null?ex.getClass().getSimpleName():ex.getMessage())
         .setPositiveButton("OK",null).show();}
     private void updateSearchStatus(String message){
-        searchStatus.setText(message);
+        searchStatus.setText(message+(appliedTerm==null?"":" · Results for “"+appliedTerm+"”"));
         searchStatus.setVisibility(View.VISIBLE);
-        stopSearch.setVisibility(indexPending||foldersPending?View.VISIBLE:View.GONE);
+        stopSearch.setVisibility(indexPending||foldersPending||messagePagePending||notePagePending?View.VISIBLE:View.GONE);
     }
     private void finishSearchIfReady(){
-        if(indexPending||foldersPending)return;
+        if(indexPending||foldersPending||messagePagePending||notePagePending)return;
+        boolean incomplete=searchIncomplete||messagePageFailed||notePageFailed;
         int matches=indexedMatches+folderHits.size();
-        String outcome=matches==0?(searchIncomplete?"Search incomplete":"No matches"):
+        String outcome=matches==0?(incomplete?"Search incomplete":"No matches"):
                 (moreIndexedMatches?"At least ":"")+matches+(matches==1?" match":" matches");
-        if(matches>0&&searchIncomplete)outcome+=" · Some sources could not be fully searched";
+        if(matches>0&&incomplete)outcome+=" · Some sources could not be fully searched";
         updateSearchStatus(outcome+" · "+runningScope);
     }
     private void cancel(){
+        int kept=indexedMatches+shownFolderHits;
         cancelActive();
-        updateSearchStatus("Search stopped");
+        updateSearchStatus("Search stopped · "+kept+" displayed matches kept. Tap Search to refresh.");
     }
     private void search(){
         final String term=query.getText().toString().trim();
@@ -343,12 +350,14 @@ public final class UnifiedSearchActivity extends Activity {
         cancelActive();
         results.removeAllViews();
         searchExecuted=true;
+        appliedTerm=term;
         appliedFilters=filterState(selected,filterLabels(selected));
         refreshFilterSummary();
         final int token=++generation;
         runningScope=selected.title;
         indexedMatches=0;
         moreIndexedMatches=searchIncomplete=false;
+        moreMessagesAvailable=moreNotesAvailable=messagePageFailed=notePageFailed=false;
         showFilters(false);
         android.view.inputmethod.InputMethodManager keyboard=getSystemService(android.view.inputmethod.InputMethodManager.class);
         if(keyboard!=null)keyboard.hideSoftInputFromWindow(query.getWindowToken(),0);
@@ -361,6 +370,9 @@ public final class UnifiedSearchActivity extends Activity {
     }
     private void cancelActive(){
         indexPending=false;foldersPending=false;
+        messagePagePending=notePagePending=false;
+        for(Button control:pageControls)results.removeView(control);
+        pageControls.clear();
         if(folderJob!=null){folderJob.cancel();folderJob=null;}
         pendingRoots.clear();folderHits.clear();seenFolderHits.clear();
         searchedRoots=skippedRoots=limitedRoots=failedRoots=totalRoots=shownFolderHits=0;
@@ -380,11 +392,12 @@ public final class UnifiedSearchActivity extends Activity {
                 runOnUiThread(()->{
                     if(token!=generation||isFinishing()||isDestroyed())return;
                     indexedMatches=hits.size()+notes.size();
-                    moreIndexedMatches=hits.size()==100||notes.size()==100;
+                    moreMessagesAvailable=hits.size()==100;moreNotesAvailable=notes.size()==100;
+                    moreIndexedMatches=moreMessagesAvailable||moreNotesAvailable;
                     for(ArchiveDatabase.Hit h:hits)addArchiveResult(h);
-                    if(hits.size()==100) add("More message matches",v->{v.setEnabled(false);moreMessages(token,term,sender,from,to,100);});
+                    if(moreMessagesAvailable)addMessagePage(token,term,sender,from,to,100);
                     for(ArchiveJournal.Annotation a:notes)add("Note · "+a.chatTitle+" · "+a.messageDate+"\n"+a.label,v->openAnnotationHit(a));
-                    if(notes.size()==100) add("More saved-note matches",v->{v.setEnabled(false);moreNotes(token,term,100,type,tag,origin);});
+                    if(moreNotesAvailable)addNotePage(token,term,100,type,tag,origin);
                     indexPending=false;
                     finishSearchIfReady();
                 });
@@ -398,34 +411,65 @@ public final class UnifiedSearchActivity extends Activity {
             });}
         });
     }
-    private void moreMessages(int token,String term,String speaker,String from,String to,int offset){
-        if(token!=generation)return;
+    private void retirePage(Button control){
+        pageControls.remove(control);results.removeView(control);
+    }
+    private void addMessagePage(int token,String term,String speaker,String from,String to,int offset){
+        Button control=button("More message matches",v->moreMessages(token,term,speaker,from,to,offset,(Button)v));
+        pageControls.add(control);results.addView(control);
+    }
+    private void addNotePage(int token,String term,int offset,String type,String tag,String origin){
+        Button control=button("More saved-note matches",v->moreNotes(token,term,offset,type,tag,origin,(Button)v));
+        pageControls.add(control);results.addView(control);
+    }
+    private void moreMessages(int token,String term,String speaker,String from,String to,int offset,Button control){
+        if(token!=generation||messagePagePending)return;
+        control.setEnabled(false);messagePagePending=true;messagePageFailed=false;
+        updateSearchStatus("Loading more message matches · "+runningScope);
         io.execute(()->{
             try{
                 List<ArchiveDatabase.Hit> page=database.search(term,null,speaker,from,to,100,offset,()->generation!=token);
                 runOnUiThread(()->{
                     if(token!=generation||isFinishing()||isDestroyed())return;
+                    retirePage(control);messagePagePending=false;
+                    indexedMatches+=page.size();moreMessagesAvailable=page.size()==100;
+                    moreIndexedMatches=moreMessagesAvailable||moreNotesAvailable;
                     for(ArchiveDatabase.Hit h:page)addArchiveResult(h);
-                    if(page.size()==100)add("More message matches",v->{v.setEnabled(false);moreMessages(token,term,speaker,from,to,offset+100);});
-                    if(page.isEmpty())status("All indexed message matches shown");
+                    if(moreMessagesAvailable)addMessagePage(token,term,speaker,from,to,offset+page.size());
+                    finishSearchIfReady();
                 });
-            }catch(Exception failure){runOnUiThread(()->{if(token==generation)error("Cannot load more message results",failure);});}
+            }catch(Exception failure){runOnUiThread(()->{
+                if(token!=generation||isFinishing()||isDestroyed())return;
+                messagePagePending=false;messagePageFailed=true;
+                control.setText("Retry more message matches");control.setEnabled(true);
+                finishSearchIfReady();error("Cannot load more message results",failure);
+            });}
         });
     }
-    private void moreNotes(int token,String term,int offset,String type,String tag,String origin){
-        if(token!=generation)return;
+    private void moreNotes(int token,String term,int offset,String type,String tag,String origin,Button control){
+        if(token!=generation||notePagePending)return;
+        control.setEnabled(false);notePagePending=true;notePageFailed=false;
+        updateSearchStatus("Loading more saved-note matches · "+runningScope);
         io.execute(()->{
             try{
                 List<ArchiveJournal.Annotation> page=ArchiveAnnotationSearch.pageFiltered(
                     new File(getFilesDir(),"claude-archive/annotations-v2.journal"),term,null,100,offset,type,tag,origin);
                 runOnUiThread(()->{
                     if(token!=generation||isFinishing()||isDestroyed())return;
+                    retirePage(control);notePagePending=false;
+                    indexedMatches+=page.size();moreNotesAvailable=page.size()==100;
+                    moreIndexedMatches=moreMessagesAvailable||moreNotesAvailable;
                     for(ArchiveJournal.Annotation a:page)add("Note · "+a.chatTitle+" · "+a.messageDate+"\n"+a.label,
                         v->openAnnotationHit(a));
-                    if(page.size()==100)add("More saved-note matches",v->{v.setEnabled(false);moreNotes(token,term,offset+100,type,tag,origin);});
-                    if(page.isEmpty())status("All saved-note matches shown");
+                    if(moreNotesAvailable)addNotePage(token,term,offset+page.size(),type,tag,origin);
+                    finishSearchIfReady();
                 });
-            }catch(Exception failure){runOnUiThread(()->{if(token==generation)error("Cannot load more note results",failure);});}
+            }catch(Exception failure){runOnUiThread(()->{
+                if(token!=generation||isFinishing()||isDestroyed())return;
+                notePagePending=false;notePageFailed=true;
+                control.setText("Retry more saved-note matches");control.setEnabled(true);
+                finishSearchIfReady();error("Cannot load more note results",failure);
+            });}
         });
     }
     /** Search ALL currently granted saved folders unless the user narrows to one.
@@ -542,10 +586,10 @@ public final class UnifiedSearchActivity extends Activity {
         if(shownFolderHits<folderHits.size()){
             Button more=button("More folder matches ("+(folderHits.size()-shownFolderHits)+" remaining)",v->{
                 v.setEnabled(false);
-                results.removeView(v);
+                retirePage((Button)v);
                 showMoreFolderMatches(token);
             });
-            results.addView(more);
+            pageControls.add(more);results.addView(more);
         }
     }
     /** JSON files have a separate structured source reader. The literal scan

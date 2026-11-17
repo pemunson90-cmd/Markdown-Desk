@@ -1086,6 +1086,16 @@
       "question": "Do editor search, full-context replacements, bounded paging and stale-result guards preserve document and selection semantics?",
       "kind": "host",
       "family": "verification/editor_search"
+    },
+    {
+      "id": "unified_search_ui::run.sh",
+      "command": [
+        "bash",
+        "verification/unified_search_ui/run.sh"
+      ],
+      "question": "Do applied query identity, page counts, retries and cancellation retain correct Unified Search results?",
+      "kind": "host",
+      "family": "verification/unified_search_ui"
     }
   ],
   "families": {
@@ -2546,6 +2556,16 @@
         "apps/MarkdownDesk/src/com/example/markdowndesk/EditorSearch.java",
         "apps/MarkdownDesk/src/com/example/markdowndesk/SearchEngine.java",
         "apps/MarkdownDesk/src/com/example/markdowndesk/MainActivity.java"
+      ]
+    },
+    "verification/unified_search_ui": {
+      "inputs": [
+        "apps/MarkdownDesk/src/com/example/markdowndesk/UnifiedSearchActivity.java"
+      ],
+      "test_paths": [
+        "verification/unified_search_ui/ExtractUnifiedSearch.java",
+        "verification/unified_search_ui/UnifiedSearchActivity.template",
+        "verification/unified_search_ui/run.sh"
       ]
     }
   }

@@ -1,0 +1,81 @@
+package com.example.markdowndesk;
+import java.util.*;
+import java.io.File;
+import java.util.function.BooleanSupplier;
+public class UnifiedSearchActivity {
+    FakeExecutor io=new FakeExecutor();ArrayDeque<Runnable> ui=new ArrayDeque<>();
+    ArchiveDatabase database=new ArchiveDatabase();
+    String appliedTerm="alpha",runningScope="All sources";
+    int generation=1,indexedMatches,shownFolderHits,searchedRoots,skippedRoots,limitedRoots,failedRoots,totalRoots;
+    boolean moreIndexedMatches,moreMessagesAvailable,moreNotesAvailable,messagePagePending,notePagePending;
+    boolean messagePageFailed,notePageFailed,indexPending,foldersPending,searchIncomplete;
+    List<Button> pageControls=new ArrayList<>();List<String> appliedFilters;
+    List<Object> folderHits=new ArrayList<>(),pendingRoots=new ArrayList<>(),seenFolderHits=new ArrayList<>();
+    List<WorkspaceRootStore.RootState> roots=new ArrayList<>();Ticket folderJob;
+    TextView query=new TextView("alpha"),searchStatus=new TextView(""),filterSummary=new TextView("");
+    Spinner folder=new Spinner();Button stopSearch=new Button("");
+    Panel results=new Panel(),archiveFilters=new Panel(),noteFilters=new Panel(),folderFilters=new Panel();
+    UnifiedSearchScope selected=UnifiedSearchScope.ALL;List<String> labels=new ArrayList<>();
+    boolean destroyed;String lastError;int messageRows,noteRows;
+    UnifiedSearchScope selectedScope(){return selected;}
+    List<String> filterLabels(UnifiedSearchScope scope){return labels;}
+    boolean isFinishing(){return false;}boolean isDestroyed(){return destroyed;}
+    File getFilesDir(){return new File(".");}
+    void runOnUiThread(Runnable task){ui.add(task);}
+    void error(String title,Exception failure){lastError=title;}
+    Button button(String label,View.OnClickListener listener){Button b=new Button(label);b.click=listener;return b;}
+    void addArchiveResult(ArchiveDatabase.Hit hit){messageRows++;results.addView(hit);}
+    void add(String label,View.OnClickListener click){noteRows++;results.addView(button(label,click));}
+    void openAnnotationHit(ArchiveJournal.Annotation a){}
+    void deliver(){io.tasks.remove().run();ui.remove().run();}
+    /* MEMBERS */
+    static void check(boolean yes,String message){if(!yes)throw new AssertionError(message);}
+    static List<ArchiveDatabase.Hit> hits(int n){List<ArchiveDatabase.Hit> rows=new ArrayList<>();while(n-->0)rows.add(new ArchiveDatabase.Hit());return rows;}
+    static List<ArchiveJournal.Annotation> notes(int n){List<ArchiveJournal.Annotation> rows=new ArrayList<>();while(n-->0)rows.add(new ArchiveJournal.Annotation());return rows;}
+    static Button control(UnifiedSearchActivity a){return a.pageControls.get(a.pageControls.size()-1);}
+    public static void main(String[] args){
+        UnifiedSearchActivity a=new UnifiedSearchActivity();a.appliedFilters=a.filterState(a.selected,a.labels);
+        a.query.text="beta";a.refreshFilterSummary();check(a.filterSummary.text.startsWith("Search settings changed"),"query edits pending");
+        a.finishSearchIfReady();check(a.searchStatus.text.contains("alpha")&&!a.searchStatus.text.contains("beta"),"status retains applied term");
+        a.query.text="alpha";a.refreshFilterSummary();check(a.filterSummary.visibility==View.GONE,"reverted query clears pending");
+        a.roots.add(new WorkspaceRootStore.RootState("uri:a"));a.folder.position=1;a.appliedFilters=a.filterState(a.selected,a.labels);
+        a.roots.set(0,new WorkspaceRootStore.RootState("uri:b"));a.refreshFilterSummary();check(a.filterSummary.text.startsWith("Search settings changed"),"folder URI identity");
+        a=new UnifiedSearchActivity();a.indexedMatches=100;a.moreMessagesAvailable=a.moreIndexedMatches=true;
+        a.addMessagePage(1,"alpha",null,null,null,100);Button first=control(a);a.database.next=hits(100);first.press();
+        check(!first.enabled&&a.stopSearch.visibility==View.VISIBLE,"paging pending and stoppable");a.deliver();
+        check(a.indexedMatches==200&&a.searchStatus.text.startsWith("At least 200 matches"),"count grows with page");
+        Button last=control(a);a.database.next=hits(20);last.press();a.deliver();
+        check(a.indexedMatches==220&&!a.moreIndexedMatches&&a.pageControls.isEmpty(),"short final page exhausts");
+        check(a.searchStatus.text.startsWith("220 matches"),"exact final count");
+        a=new UnifiedSearchActivity();a.indexedMatches=200;a.moreMessagesAvailable=a.moreNotesAvailable=a.moreIndexedMatches=true;
+        a.addMessagePage(1,"alpha",null,null,null,100);a.database.next=hits(0);control(a).press();a.deliver();
+        check(a.moreIndexedMatches&&a.searchStatus.text.startsWith("At least 200"),"notes still have more");
+        a.addNotePage(1,"alpha",100,"note","tag","markdown");Button retry=control(a);ArchiveAnnotationSearch.failure=true;retry.press();a.deliver();
+        check(retry.enabled&&retry.text.startsWith("Retry")&&a.notePageFailed,"failed page remains retryable");
+        check(a.indexedMatches==200&&a.searchStatus.text.contains("could not be fully searched"),"failure preserves count and marks incomplete");
+        ArchiveAnnotationSearch.next=notes(3);retry.press();a.deliver();
+        check(a.indexedMatches==203&&!a.moreIndexedMatches&&!a.notePageFailed,"retry counts once and clears incomplete");
+        check(ArchiveAnnotationSearch.lastOffset==100&&ArchiveAnnotationSearch.lastTerm.equals("alpha"),"retry same applied offset and term");
+        a=new UnifiedSearchActivity();a.indexedMatches=100;a.addMessagePage(1,"alpha",null,null,null,100);
+        a.database.failure=true;Button retryMessage=control(a);retryMessage.press();a.deliver();check(retryMessage.enabled&&a.messagePageFailed,"message retry enabled");
+        a.database.next=hits(2);retryMessage.press();a.deliver();check(a.indexedMatches==102&&!a.messagePageFailed,"message retry counts once");
+        a=new UnifiedSearchActivity();a.indexedMatches=100;a.addMessagePage(1,"alpha",null,null,null,100);a.database.next=hits(8);control(a).press();
+        a.cancel();a.deliver();check(a.indexedMatches==100&&a.messageRows==0&&a.pageControls.isEmpty(),"stopped page cannot publish");
+        check(a.searchStatus.text.startsWith("Search stopped"),"late callback cannot replace stop status");
+        System.out.println("PASS Unified Search applied query, URI filters, counts, source exhaustion, retries and cancelled pages");
+    }
+}
+class View {static final int VISIBLE=0,GONE=8;int visibility;boolean enabled=true;interface OnClickListener{void onClick(View v);}void setVisibility(int n){visibility=n;}void setEnabled(boolean b){enabled=b;}}
+class TextView extends View{String text;TextView(String s){text=s;}String getText(){return text;}void setText(String s){text=s;}}
+class Button extends TextView{View.OnClickListener click;Button(String s){super(s);}void press(){if(enabled)click.onClick(this);}}
+class Spinner {int position;int getSelectedItemPosition(){return position;}}
+class Panel extends View{List<Object> rows=new ArrayList<>();void addView(Object o){rows.add(o);}void removeView(Object o){rows.remove(o);}}
+class FakeExecutor{ArrayDeque<Runnable> tasks=new ArrayDeque<>();void execute(Runnable task){tasks.add(task);}}
+class Ticket{void cancel(){}}
+class WorkspaceRootStore{static class RootState{Root root;RootState(String uri){root=new Root(uri);}}static class Root{String uri;Root(String u){uri=u;}}}
+enum UnifiedSearchScope{ALL;boolean includesArchive(){return true;}boolean includesNotes(){return true;}boolean includesFolder(){return true;}}
+class ArchiveDatabase{static class Hit{}List<Hit> next=new ArrayList<>();boolean failure;
+ List<Hit> search(String term,String chat,String speaker,String from,String to,int limit,int offset,BooleanSupplier cancel){if(failure){failure=false;throw new IllegalStateException("temporary");}return next;}}
+class ArchiveJournal{static class Annotation{String chatTitle="title",messageDate="date",label="note";}}
+class ArchiveAnnotationSearch{static List<ArchiveJournal.Annotation> next=new ArrayList<>();static boolean failure;static int lastOffset;static String lastTerm;
+ static List<ArchiveJournal.Annotation> pageFiltered(File file,String term,String chat,int limit,int offset,String type,String tag,String origin){lastOffset=offset;lastTerm=term;if(failure){failure=false;throw new IllegalStateException("temporary");}return next;}}
