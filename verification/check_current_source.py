@@ -45,6 +45,17 @@ def safe_evidence(root, filename):
     return path.is_file() and path.resolve().is_relative_to(root)
 
 
+def manifest_identity(manifest):
+    uses = manifest.find('uses-sdk')
+    return {
+        'package': manifest.get('package'),
+        'version_code': int(manifest.get(ANDROID + 'versionCode')),
+        'version_name': manifest.get(ANDROID + 'versionName'),
+        'min_sdk': int(uses.get(ANDROID + 'minSdkVersion')),
+        'target_sdk': int(uses.get(ANDROID + 'targetSdkVersion')),
+    }
+
+
 def check(root, require_installed=False, require_clean=False):
     root = Path(root).resolve()
     errors, notes = [], []
@@ -72,15 +83,7 @@ def check(root, require_installed=False, require_clean=False):
                 git(root, 'merge-base', '--is-ancestor', fetched, 'HEAD')
             except ValueError:
                 errors.append('stale checkout: fetched integration head is not an ancestor of HEAD')
-        root_manifest = ET.parse(root / MANIFEST).getroot()
-        uses = root_manifest.find('uses-sdk')
-        actual = {
-            'package': root_manifest.get('package'),
-            'version_code': int(root_manifest.get(ANDROID + 'versionCode')),
-            'version_name': root_manifest.get(ANDROID + 'versionName'),
-            'min_sdk': int(uses.get(ANDROID + 'minSdkVersion')),
-            'target_sdk': int(uses.get(ANDROID + 'targetSdkVersion')),
-        }
+        actual = manifest_identity(ET.parse(root / MANIFEST).getroot())
         if actual != dev['manifest']:
             errors.append('manifest and authoritative queue source identity differ')
         for evidence in state['evidence']:
@@ -92,6 +95,8 @@ def check(root, require_installed=False, require_clean=False):
             if require_installed:
                 errors.append('release gate requires owner-accepted installed identity')
         elif installed['status'] == 'verified':
+            before_installed = len(errors)
+            installed_manifest = None
             sha = installed.get('source_commit')
             apk = installed.get('apk_sha256')
             cert = installed.get('certificate_sha256')
@@ -102,6 +107,12 @@ def check(root, require_installed=False, require_clean=False):
                     git(root, 'merge-base', '--is-ancestor', sha, 'HEAD')
                 except ValueError:
                     errors.append('installed source commit absent from preserved ancestry')
+                else:
+                    try:
+                        installed_xml = git(root, 'show', sha + ':' + MANIFEST)
+                        installed_manifest = manifest_identity(ET.fromstring(installed_xml))
+                    except (ValueError, TypeError, AttributeError, ET.ParseError):
+                        errors.append('installed source manifest is missing or invalid')
             if not isinstance(apk, str) or not re.fullmatch(r'[0-9a-f]{64}', apk):
                 errors.append('installed APK SHA-256 missing or invalid')
             if cert != CANONICAL_CERT:
@@ -110,6 +121,14 @@ def check(root, require_installed=False, require_clean=False):
                 errors.append('installed identity lacks explicit owner acceptance')
             if not safe_evidence(root, installed.get('evidence')):
                 errors.append('installed acceptance evidence missing/unsafe')
+            if len(errors) == before_installed and installed_manifest != actual:
+                notes.append(
+                    f"checkout manifest {actual['version_name']} (code {actual['version_code']}) "
+                    f"differs from recorded owner-accepted installation "
+                    f"{installed_manifest['version_name']} (code {installed_manifest['version_code']})"
+                )
+                if require_installed:
+                    errors.append('release gate requires owner-accepted installed identity matching the checkout manifest')
         else:
             errors.append('installed status must be unconfirmed or verified')
         dirty = git(root, 'status', '--porcelain', '--untracked-files=normal')
@@ -135,7 +154,8 @@ def current_release_pair(root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--require-installed', action='store_true')
+    parser.add_argument('--require-installed', action='store_true',
+                        help='require recorded owner acceptance for the checkout manifest identity')
     parser.add_argument('--require-clean', action='store_true')
     parser.add_argument('--print-source', action='store_true', help='print queue source-contract only; never modify files')
     args = parser.parse_args()

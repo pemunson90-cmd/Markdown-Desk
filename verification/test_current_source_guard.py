@@ -111,6 +111,26 @@ class GuardTests(unittest.TestCase):
         self.save()
         self.assertEqual('', self.err(require_installed=True))
 
+    def test_new_candidate_does_not_inherit_installed_acceptance(self):
+        self.state['installed'] = {
+            'status': 'verified', 'source_commit': self.anchor, 'apk_sha256': 'f' * 64,
+            'certificate_sha256': guard.CANONICAL_CERT, 'owner_accepted': True,
+            'evidence': 'docs/development/source.md',
+        }
+        path = self.root / guard.MANIFEST
+        path.write_text(path.read_text().replace('versionCode="38"', 'versionCode="39"')
+                        .replace('versionName="candidate"', 'versionName="next-candidate"'))
+        self.state['development']['manifest'].update(version_code=39, version_name='next-candidate')
+        self.save()
+
+        errors, notes = guard.check(self.root)
+        self.assertEqual([], errors)
+        self.assertIn('next-candidate (code 39)', ' '.join(notes))
+        self.assertIn('owner-accepted installation candidate (code 38)', ' '.join(notes))
+        self.assertEqual(('39', 'next-candidate'), guard.current_release_pair(self.root))
+        self.assertIn('owner-accepted installed identity matching the checkout manifest',
+                      self.err(require_installed=True))
+
     def test_candidate_release_pair_comes_from_queue(self):
         self.assertEqual(('38', 'candidate'), guard.current_release_pair(self.root))
 

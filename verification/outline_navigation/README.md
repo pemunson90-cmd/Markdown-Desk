@@ -7,9 +7,8 @@ bash verification/outline_navigation/run.sh
 bash verification/outline_navigation/run.sh --baseline
 ```
 
-The current runner passes **32 cases / 74 assertions**. It
-extracts 53 exact production members plus the actual first editor TextWatcher,
-including outline callbacks, source-link routing, search callers, shared editor
+The current runner extracts exact production members plus the actual first editor TextWatcher,
+including outline callbacks, source-link routing, shared editor
 scroll, source/route generations, pending intent, DOM readiness and synchronization.
 It compiles real `LatestPreview`, `MarkdownRenderer`, `MarkdownStructure`,
 `SearchEngine` and `UiTheme`. No production body is rewritten and no context
@@ -52,8 +51,10 @@ Historical failures, now covered by the current passing runner:
 Passing controls preserve current Read outline navigation, current Write/Split
 selection and viewport, one delayed same-document jump, actual `mdsrc:` Read→Write
 routing, existing nonce-guarded sync rejecting a replacement DOM, and the final
-position of successive ready Read jumps. Actual find-next/match-list callbacks
-preserve the selected match range with `select=false`; ordinary same-source
+position of successive ready Read jumps. The shared scroll control supplies a selected range
+and runs the actual deferred editor scroll with `select=false`. The
+[`editor_search` runner](../editor_search/run.sh) exercises Find Next and match-list
+callbacks that select the range and request this scroll. Ordinary same-source
 render/font/palette changes preserve the final explicit editor effect. Successive ready jumps are not labeled
 incorrect merely because both execute: ordered user actions finishing at the
 latest choice are legitimate.
@@ -75,7 +76,7 @@ revision/invalidation ordering; unrelated syntax/statistics/storage are boundari
 Additional checks deliver sync responses, scheduled sync and already dequeued
 editor callbacks between the explicit request and its final effect; those four
 probes were RED against pre-fix source. Current controls include suppressed
-identical-text restoration, same-text A→B→A, missing layout, current search range,
+identical-text restoration, same-text A→B→A, missing layout, selected-range scrolling,
 ordinary rendering/appearance survival and subsequent legitimate Split sync.
 A lost readiness response leaves one pending intent with no polling or extra
 readiness submission; no eventual-readiness guarantee is claimed.

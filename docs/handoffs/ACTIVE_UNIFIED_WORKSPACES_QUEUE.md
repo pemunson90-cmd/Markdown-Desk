@@ -221,19 +221,21 @@ On 2026-11-07 owner explicitly reaffirmed: **ordinary ChatGPT/GitHub connector d
 
 ## Machine-readable current-source identity (part of this queue, NOT a second status system)
 
-The read-only guard reads this *single* fenced record. Update this entry only when the exact approved integration branch/manifest or evidenced device acceptance changes; never infer an installed build from a signed candidate. The recorded source anchor is an immutable ancestor, **not** a self-referential latest-commit field. The guard checks the latest fetched remote integration head separately and never fetches, resets, or rewrites local work.
+The read-only guard reads this single fenced record. The Fold follow-up branch and manifest below identify development candidate 2.5.1-beta5 (code 44). The installed record continues to identify owner-accepted 2.5.0 (code 39). See the [live ledger](LIVE_WORK_LEDGER.md) for the signed candidate and its pending installation and Fold acceptance.
+
+The development anchor is an immutable ancestor. The guard separately checks the fetched development branch tip and reads the installed manifest from the accepted source commit. The default guard permits a candidate with a different manifest and reports both identities. `--require-installed` requires the checkout manifest to match the recorded owner-accepted installation.
 
 <!-- source-contract:begin -->
 ```json
 {
   "schema_version": 1,
   "development": {
-    "branch": "main",
-    "anchor_commit": "6f9f8b6cc3003305f7a9c1697291a4f49b84126e",
+    "branch": "fix/indexed-search-fold-followup-20261112",
+    "anchor_commit": "59801c23cb2f7fc2120dd6819d4c3a73c8a0505e",
     "manifest": {
       "package": "com.example.markdowndesk",
-      "version_code": 39,
-      "version_name": "2.5.0-unified-workspaces",
+      "version_code": 44,
+      "version_name": "2.5.1-beta5",
       "min_sdk": 35,
       "target_sdk": 37
     }

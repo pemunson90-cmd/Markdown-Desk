@@ -93,7 +93,7 @@ public final class SearchEngine {
         return compile(str2, options).matcher(str).matches();
     }
 
-    private static Pattern compile(String str, Options options) {
+    static Pattern compile(String str, Options options) {
         if (!options.regex) {
             str = Pattern.quote(str);
         }

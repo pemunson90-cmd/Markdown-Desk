@@ -274,6 +274,7 @@ public class MainActivity extends Activity {
 
     @Override // android.app.Activity
     protected void onPause() {
+        cancelEditorSearch();
         captureActiveTab();
         if (this.dirty) {
             writeRecoveryNow();
@@ -6522,7 +6523,34 @@ public class MainActivity extends Activity {
         this.smartEditing = false;
     }
 
+    private volatile long editorSearchGeneration;
+    private Object editorSearchSession;
+    private Runnable editorSearchDebounce;
+    private AlertDialog editorSearchDialog;
+    private AlertDialog editorSearchPageDialog;
+    private long editorPendingReplacement = -1;
+    private String editorLastQuery;
+    private SearchEngine.Options editorLastOptions;
+    private long editorLastRevision = -1;
+    private int editorLastEmpty = -1;
+    private long editorReplacementRevision;
+    private static final java.util.concurrent.ThreadPoolExecutor EDITOR_SEARCH_WORKER = editorSearchWorker();
+    private static java.util.concurrent.ThreadPoolExecutor editorSearchWorker() {
+        java.util.concurrent.ThreadPoolExecutor worker = new java.util.concurrent.ThreadPoolExecutor(
+                1, 1, 30, java.util.concurrent.TimeUnit.SECONDS,
+                new java.util.concurrent.ArrayBlockingQueue<Runnable>(1), runnable -> {
+                    Thread thread = new Thread(runnable, "editor-search"); thread.setDaemon(true); return thread;
+                }, new java.util.concurrent.ThreadPoolExecutor.DiscardOldestPolicy());
+        worker.allowCoreThreadTimeOut(true);
+        return worker;
+    }
+
     private void showFindReplace() {
+        cancelEditorSearch();
+        this.editorSearchSession = new Object();
+        final Object searchSession = this.editorSearchSession;
+        this.editorSearchGeneration++;
+        this.editorLastEmpty = -1;
         ensureEditor(false);
         final DocumentTab searchTab = (this.activeTab >= 0 && this.activeTab < this.tabs.size()) ? this.tabs.get(this.activeTab) : null;
         LinearLayout linearLayout = new LinearLayout(this);
@@ -6585,7 +6613,13 @@ public class MainActivity extends Activity {
             }
         };
         editText.addTextChangedListener(simpleWatcher(runnable));
-        editText2.addTextChangedListener(simpleWatcher(runnable));
+        editText2.addTextChangedListener(simpleWatcher(() -> {
+            this.editorReplacementRevision++;
+            if (searchTab != null) {
+                searchTab.replaceQuery = editText2.getText().toString();
+                scheduleSession();
+            }
+        }));
         checkBox.setOnClickListener(new View.OnClickListener() { // from class: com.example.markdowndesk.MainActivity$$ExternalSyntheticLambda12
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
@@ -6613,9 +6647,10 @@ public class MainActivity extends Activity {
         alertDialogCreate.setOnDismissListener(new DialogInterface.OnDismissListener() { // from class: com.example.markdowndesk.MainActivity$$ExternalSyntheticLambda16
             @Override // android.content.DialogInterface.OnDismissListener
             public final void onDismiss(DialogInterface dialogInterface) {
-                MainActivity.this.lambda$showFindReplace$87(dialogInterface);
+                if (MainActivity.this.editorSearchSession == searchSession) MainActivity.this.lambda$showFindReplace$87(dialogInterface);
             }
         });
+        this.editorSearchDialog = alertDialogCreate;
         alertDialogCreate.show();
         editText.requestFocus();
         showKeyboard(editText);
@@ -6677,6 +6712,18 @@ public class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$showFindReplace$87(DialogInterface dialogInterface) {
+        cancelEditorSearch();
+    }
+
+    private void cancelEditorSearch() {
+        this.editorSearchSession = null;
+        this.editorSearchGeneration++;
+        this.editorPendingReplacement = -1;
+        if (this.editorSearchDebounce != null) this.main.removeCallbacks(this.editorSearchDebounce);
+        AlertDialog root = this.editorSearchDialog, page = this.editorSearchPageDialog;
+        this.editorSearchDialog = null; this.editorSearchPageDialog = null;
+        if (page != null) page.dismiss();
+        if (root != null) root.dismiss();
         clearSearchHighlights();
     }
 
@@ -6701,18 +6748,144 @@ public class MainActivity extends Activity {
         return new SearchEngine.Options(checkBox.isChecked(), checkBox2.isChecked(), checkBox3.isChecked());
     }
 
-    private void updateSearchCount(String str, SearchEngine.Options options, TextView textView) {
+    private boolean sameEditorQuery(String query, SearchEngine.Options options) {
+        return query.equals(this.editorLastQuery) && this.editorLastOptions != null
+                && options.caseSensitive == this.editorLastOptions.caseSensitive
+                && options.wholeWord == this.editorLastOptions.wholeWord
+                && options.regex == this.editorLastOptions.regex
+                && this.editorLastRevision == this.sourceNavigationRevision;
+    }
+
+    private void updateSearchCount(String query, SearchEngine.Options options, TextView status) {
+        ++this.editorSearchGeneration;
+        this.editorPendingReplacement = -1;
+        if (this.editorSearchDebounce != null) this.main.removeCallbacks(this.editorSearchDebounce);
+        if (!sameEditorQuery(query, options)) this.editorLastEmpty = -1;
         clearSearchHighlights();
-        try {
-            List<SearchEngine.Match> listFindAll = SearchEngine.findAll(this.editor.getText().toString(), str, options);
-            for (SearchEngine.Match match : listFindAll) {
-                this.editor.getText().setSpan(new SearchHighlightSpan(this.palette.accentSoft), match.start, match.end, 33);
-            }
-            int size = listFindAll.size();
-            textView.setText(str.isEmpty() ? "" : size + (size == MODE_PREVIEW ? " match" : " matches"));
-        } catch (PatternSyntaxException e) {
-            textView.setText("Regex error: " + e.getDescription());
+        status.setText(query.isEmpty() ? "" : "Searching…");
+        this.editorSearchDebounce = () -> runEditorSearch(query, options, status, 0, null, 0);
+        this.main.postDelayed(this.editorSearchDebounce, 150);
+    }
+
+    /** One worker and one replaceable pending job; publication is bound to session/tab/revision. */
+    private void runEditorSearch(String query, SearchEngine.Options options, TextView status,
+                                 int action, String replacement, int pageStart) {
+        if (this.editorSearchSession == null || this.activeTab < 0 || this.activeTab >= this.tabs.size()) return;
+        if (this.editorSearchDebounce != null) this.main.removeCallbacks(this.editorSearchDebounce);
+        if (this.editorPendingReplacement == this.editorSearchGeneration) {
+            status.setText("Replacement in progress. Wait or change the query to cancel."); return;
         }
+        final Object session = this.editorSearchSession;
+        final DocumentTab tab = this.tabs.get(this.activeTab);
+        final long revision = this.sourceNavigationRevision, route = this.sourceRouteRevision, request = ++this.editorSearchGeneration;
+        final long deadline = System.nanoTime() + 2_500_000_000L;
+        if (action == 3 || action == 4) this.editorPendingReplacement = request;
+        final long replacementRevision = this.editorReplacementRevision;
+        final String source = this.editor.getText().toString();
+        final int selectionStart = this.editor.getSelectionStart(), selectionEnd = this.editor.getSelectionEnd();
+        final int skipEmpty = sameEditorQuery(query, options) && selectionStart == selectionEnd
+                && selectionStart == this.editorLastEmpty ? this.editorLastEmpty : -1;
+        this.editorLastQuery = query; this.editorLastOptions = options; this.editorLastRevision = revision;
+        status.setText(query.isEmpty() ? "" : "Searching…");
+        final Runnable timeout = () -> {
+            if (request != this.editorSearchGeneration) return;
+            this.editorSearchGeneration++; this.editorPendingReplacement = -1;
+            status.setText("Search timed out; no replacement applied. A complex regex may still occupy the worker. Try again once it returns; restarting the app process also clears it.");
+        };
+        this.main.postDelayed(timeout, 2500);
+        EDITOR_SEARCH_WORKER.execute(() -> {
+            EditorSearch.Result result = null;
+            String failure = null;
+            try {
+                EditorSearch.Budget budget = new EditorSearch.Budget(() -> request != this.editorSearchGeneration);
+                if (action == 3) result = EditorSearch.replaceOne(source, query, replacement, options, selectionStart, selectionEnd, budget);
+                else if (action == 4) result = EditorSearch.replaceAll(source, query, replacement, options, budget);
+                else result = EditorSearch.scan(source, query, options, Math.max(0, selectionEnd), skipEmpty, pageStart, budget);
+            } catch (RuntimeException error) {
+                failure = message(error);
+            } catch (StackOverflowError complexRegex) {
+                failure = "Regex is too complex. Simplify the pattern and try again.";
+            }
+            final EditorSearch.Result answer = result;
+            final String error = failure;
+            this.main.post(() -> {
+                this.main.removeCallbacks(timeout);
+                if (request == this.editorPendingReplacement) this.editorPendingReplacement = -1;
+                if (System.nanoTime() > deadline) { timeout.run(); return; }
+                if (!editorSearchCurrent(session, tab, revision, route, request)) return;
+                if (error != null) { status.setText(error); return; }
+                if (action == 3 || action == 4) {
+                    if (!canMutate() || selectionStart != this.editor.getSelectionStart()
+                            || selectionEnd != this.editor.getSelectionEnd()
+                            || replacementRevision != this.editorReplacementRevision) {
+                        status.setText("Selection or replacement changed. Try Replace again."); return;
+                    }
+                    if (answer.edit == null) { status.setText("No match"); return; }
+                    EditorSearch.Edit edit = answer.edit;
+                    this.editor.getText().replace(edit.start, edit.end, edit.text);
+                    this.editor.setSelection(edit.start + edit.text.length());
+                    this.editorLastEmpty = -1;
+                    updateSearchCount(query, options, status);
+                    Toast.makeText(this, "Replaced " + edit.count + (edit.count == 1 ? " match" : " matches"), Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                applyEditorSearch(answer, query, status);
+                if (action == 1 && answer.next != null) {
+                    if (selectionStart != this.editor.getSelectionStart() || selectionEnd != this.editor.getSelectionEnd()) {
+                        status.setText("Selection changed. Tap Find next again."); return;
+                    }
+                    this.editor.setSelection(answer.next.start, answer.next.end);
+                    this.editorLastEmpty = answer.next.start == answer.next.end ? answer.next.start : -1;
+                    scrollEditorToOffset(answer.next.start, false);
+                } else if (action == 2 && answer.total > 0) {
+                    showEditorSearchPage(answer, source, query, options, status, pageStart, session, tab, revision, route, request);
+                }
+            });
+        });
+    }
+
+    private boolean editorSearchCurrent(Object session, DocumentTab tab, long revision, long route, long request) {
+        return this.editorSearchSession == session && request == this.editorSearchGeneration
+                && revision == this.sourceNavigationRevision && route == this.sourceRouteRevision && !isFinishing() && !isDestroyed()
+                && this.activeTab >= 0 && this.activeTab < this.tabs.size() && this.tabs.get(this.activeTab) == tab;
+    }
+
+    private void applyEditorSearch(EditorSearch.Result result, String query, TextView status) {
+        clearSearchHighlights();
+        for (SearchEngine.Match match : result.highlights)
+            if (match.start != match.end) this.editor.getText().setSpan(new SearchHighlightSpan(this.palette.accentSoft), match.start, match.end, 33);
+        status.setText(query.isEmpty() ? "" : result.total + (result.total == 1 ? " match" : " matches")
+                + (result.total > EditorSearch.HIGHLIGHT_LIMIT ? " · first 500 highlighted; All matches is paged" : ""));
+    }
+
+    private void showEditorSearchPage(EditorSearch.Result result, String source, String query,
+            SearchEngine.Options options, TextView status, int start, Object session, DocumentTab tab, long revision, long route, long request) {
+        String[] labels = new String[result.page.size()];
+        for (int i = 0; i < labels.length; i++) {
+            SearchEngine.Match match = result.page.get(i);
+            labels[i] = "L" + match.line + "  " + EditorSearch.snippet(source, match.start);
+        }
+        AlertDialog.Builder builder = new AlertDialog.Builder(this)
+                .setTitle((start + 1) + "–" + (start + labels.length) + " of " + result.total + " matches")
+                .setItems(labels, (dialog, index) -> {
+                    if (!editorSearchCurrent(session, tab, revision, route, request)) { status.setText("Document or search changed. Search again."); return; }
+                    SearchEngine.Match match = result.page.get(index);
+                    this.editor.setSelection(match.start, match.end);
+                    this.editorLastEmpty = match.start == match.end ? match.start : -1;
+                    scrollEditorToOffset(match.start, false);
+                }).setNegativeButton("Close", null);
+        if (start + labels.length < result.total) builder.setPositiveButton("Next page", (dialog, which) -> {
+            if (editorSearchCurrent(session, tab, revision, route, request)) runEditorSearch(query, options, status, 2, null, start + EditorSearch.PAGE_SIZE);
+        });
+        if (start > 0) builder.setNeutralButton("Previous page", (dialog, which) -> {
+            if (editorSearchCurrent(session, tab, revision, route, request)) runEditorSearch(query, options, status, 2, null, Math.max(0, start - EditorSearch.PAGE_SIZE));
+        });
+        if (this.editorSearchPageDialog != null) this.editorSearchPageDialog.dismiss();
+        final AlertDialog pageDialog = builder.show();
+        this.editorSearchPageDialog = pageDialog;
+        pageDialog.setOnDismissListener(dialog -> {
+            if (this.editorSearchPageDialog == pageDialog) this.editorSearchPageDialog = null;
+        });
     }
 
     private void clearSearchHighlights() {
@@ -6728,130 +6901,22 @@ public class MainActivity extends Activity {
         }
     }
 
-    private boolean findNext(String str, SearchEngine.Options options, TextView textView) {
-        if (str.isEmpty()) {
-            return false;
-        }
-        try {
-            List<SearchEngine.Match> listFindAll = SearchEngine.findAll(this.editor.getText().toString(), str, options);
-            updateSearchCount(str, options, textView);
-            if (listFindAll.isEmpty()) {
-                Toast.makeText(this, "No match", MODE_EDIT).show();
-                return false;
-            }
-            int iMax = Math.max(MODE_EDIT, this.editor.getSelectionEnd());
-            SearchEngine.Match match = listFindAll.get(MODE_EDIT);
-            for (SearchEngine.Match match2 : listFindAll) {
-                if (match2.start >= iMax) {
-                    match = match2;
-                    break;
-                }
-            }
-            this.editor.setSelection(match.start, match.end);
-            scrollEditorToOffset(match.start, false);
-            return true;
-        } catch (PatternSyntaxException e) {
-            Toast.makeText(this, "Regex error: " + e.getDescription(), MODE_PREVIEW).show();
-            return false;
-        }
+    private boolean findNext(String query, SearchEngine.Options options, TextView status) {
+        if (query.isEmpty()) return false;
+        runEditorSearch(query, options, status, 1, null, 0);
+        return true;
     }
 
-    private void showSearchMatches(String str, SearchEngine.Options options, TextView textView) {
-        if (str.isEmpty()) {
-            return;
-        }
-        try {
-            String string = this.editor.getText().toString();
-            final List<SearchEngine.Match> listFindAll = SearchEngine.findAll(string, str, options);
-            updateSearchCount(str, options, textView);
-            boolean zIsEmpty = listFindAll.isEmpty();
-            if (zIsEmpty) {
-                Toast.makeText(this, "No match", MODE_EDIT).show();
-                return;
-            }
-            String[] strArr = new String[listFindAll.size()];
-            for (int i = MODE_EDIT; i < listFindAll.size(); i += MODE_PREVIEW) {
-                SearchEngine.Match match = listFindAll.get(i);
-                strArr[i] = "L" + match.line + "  " + lineSnippet(string, match.start);
-            }
-            new AlertDialog.Builder(this).setTitle(listFindAll.size() + (listFindAll.size() == MODE_PREVIEW ? " match" : " matches")).setItems(strArr, new DialogInterface.OnClickListener() { // from class: com.example.markdowndesk.MainActivity$$ExternalSyntheticLambda8
-                @Override // android.content.DialogInterface.OnClickListener
-                public final void onClick(DialogInterface dialogInterface, int i2) {
-                    MainActivity.this.lambda$showSearchMatches$88(listFindAll, dialogInterface, i2);
-                }
-            }).setNegativeButton("Close", (DialogInterface.OnClickListener) null).show();
-        } catch (PatternSyntaxException e) {
-            Toast.makeText(this, "Regex error: " + e.getDescription(), MODE_PREVIEW).show();
-        }
+    private void showSearchMatches(String query, SearchEngine.Options options, TextView status) {
+        if (!query.isEmpty()) runEditorSearch(query, options, status, 2, null, 0);
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public /* synthetic */ void lambda$showSearchMatches$88(List list, DialogInterface dialogInterface, int i) {
-        SearchEngine.Match match = (SearchEngine.Match) list.get(i);
-        this.editor.setSelection(match.start, match.end);
-        scrollEditorToOffset(match.start, false);
+    private void replaceOne(String query, String replacement, SearchEngine.Options options, TextView status) {
+        if (canMutate() && !query.isEmpty()) runEditorSearch(query, options, status, 3, replacement, 0);
     }
 
-    private String lineSnippet(String str, int i) {
-        int iLastIndexOf = str.lastIndexOf(10, Math.max(MODE_EDIT, i - 1)) + MODE_PREVIEW;
-        int iIndexOf = str.indexOf(10, i);
-        if (iIndexOf < 0) {
-            iIndexOf = str.length();
-        }
-        String strTrim = str.substring(iLastIndexOf, iIndexOf).trim();
-        if (strTrim.length() <= 80) {
-            return strTrim;
-        }
-        return strTrim.substring(MODE_EDIT, 77) + "…";
-    }
-
-    private void replaceOne(String str, String str2, SearchEngine.Options options, TextView textView) {
-        if (!canMutate()) return;
-        if (str.isEmpty()) {
-            return;
-        }
-        try {
-            int selectionStart = this.editor.getSelectionStart();
-            int selectionEnd = this.editor.getSelectionEnd();
-            String string = (selectionStart < 0 || selectionEnd < selectionStart) ? "" : this.editor.getText().subSequence(selectionStart, selectionEnd).toString();
-            if (!SearchEngine.matchesSelection(string, str, options)) {
-                if (!findNext(str, options, textView)) {
-                    return;
-                }
-                selectionStart = this.editor.getSelectionStart();
-                selectionEnd = this.editor.getSelectionEnd();
-                string = this.editor.getText().subSequence(selectionStart, selectionEnd).toString();
-            }
-            SearchEngine.Replacement replacementReplaceAll = SearchEngine.replaceAll(string, str, str2, options);
-            if (replacementReplaceAll.count == 0) {
-                return;
-            }
-            this.editor.getText().replace(selectionStart, selectionEnd, replacementReplaceAll.text);
-            this.editor.setSelection(selectionStart + replacementReplaceAll.text.length());
-            updateSearchCount(str, options, textView);
-        } catch (RuntimeException e) {
-            Toast.makeText(this, "Replace error: " + message(e), MODE_PREVIEW).show();
-        }
-    }
-
-    private void replaceAll(String str, String str2, SearchEngine.Options options, TextView textView) {
-        if (!canMutate()) return;
-        if (str.isEmpty()) {
-            return;
-        }
-        try {
-            SearchEngine.Replacement replacementReplaceAll = SearchEngine.replaceAll(this.editor.getText().toString(), str, str2, options);
-            if (replacementReplaceAll.count == 0) {
-                Toast.makeText(this, "No match", MODE_EDIT).show();
-                return;
-            }
-            this.editor.getText().replace(MODE_EDIT, this.editor.length(), replacementReplaceAll.text);
-            this.editor.setSelection(this.editor.length());
-            updateSearchCount(str, options, textView);
-            Toast.makeText(this, "Replaced " + replacementReplaceAll.count + (replacementReplaceAll.count == MODE_PREVIEW ? " match" : " matches"), MODE_EDIT).show();
-        } catch (RuntimeException e) {
-            Toast.makeText(this, "Replace error: " + message(e), MODE_PREVIEW).show();
-        }
+    private void replaceAll(String query, String replacement, SearchEngine.Options options, TextView status) {
+        if (canMutate() && !query.isEmpty()) runEditorSearch(query, options, status, 4, replacement, 0);
     }
 
     private void ensureEditor(boolean z) {

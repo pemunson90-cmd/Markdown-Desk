@@ -1,0 +1,129 @@
+package com.example.markdowndesk;
+
+import java.util.*;
+import java.util.concurrent.*;
+
+/** Actual extracted Activity members; modeled Android widgets and main queue. */
+public class MainActivity {
+    static final int MODE_EDIT=0,MODE_PREVIEW=1;
+    long sourceNavigationRevision=1,sourceRouteRevision=1;
+    int activeTab=0,scrolled=-1;
+    boolean locked, destroyed;
+    List<DocumentTab> tabs=new ArrayList<>(List.of(new DocumentTab()));
+    Editor editor=new Editor();
+    Handler main=new Handler();
+    Palette palette=new Palette();
+    boolean isFinishing(){return false;}
+    boolean isDestroyed(){return destroyed;}
+    boolean canMutate(){return !locked;}
+    String message(Throwable t){return t.getMessage();}
+    void scrollEditorToOffset(int offset,boolean select){check(!select,"scroll preserves selection");scrolled=offset;}
+    /* MEMBERS */
+    static void check(boolean value,String name){if(!value)throw new AssertionError(name);}
+    static MainActivity setup(String text){MainActivity a=new MainActivity();a.editor.text=text;a.editorSearchSession=new Object();return a;}
+    void delivered()throws Exception{
+        Runnable task=main.queue.poll(4,TimeUnit.SECONDS);
+        if(task==null)throw new AssertionError("No worker delivery");task.run();
+    }
+    void queued()throws Exception{
+        long until=System.nanoTime()+4_000_000_000L;
+        while(main.queue.isEmpty()&&System.nanoTime()<until)Thread.sleep(2);
+        check(!main.queue.isEmpty(),"worker queued callback");
+    }
+    public static void main(String[] args)throws Exception{
+        SearchEngine.Options regex=new SearchEngine.Options(true,false,true),literal=new SearchEngine.Options(false,false,false);
+        TextView status=new TextView();
+        MainActivity a=setup("a\nb");
+        a.findNext("^",regex,status);a.delivered();check(a.editor.start==0,"first zero");
+        a.findNext("^",regex,status);a.delivered();check(a.editor.start==2,"next zero");
+        a=setup("xfoo");a.editor.setSelection(1,4);a.replaceOne("(?<=x)foo","bar",regex,status);a.delivered();
+        check(a.editor.text.equals("xbar"),"actual callback replaces context match");
+        a=setup("Target rest");a.findNext("Target",literal,status);a.delivered();
+        check(a.editor.start==0&&a.editor.end==6&&a.scrolled==0,"find keeps selection through scroll");
+        a=setup("\nabc");a.showSearchMatches("\\n",regex,status);a.delivered();
+        check(AlertDialog.last.labels.length==1&&AlertDialog.last.labels[0].equals("L1  "),"leading newline All matches");
+        a=setup("a ".repeat(601));a.showSearchMatches("a",literal,status);a.delivered();
+        check(status.text.startsWith("601 matches")&&a.editor.spans==500,"full count bounded highlights");
+        check(AlertDialog.last.labels.length==100,"bounded first page");
+        AlertDialog.last.positive.click(null,0);a.delivered();check(AlertDialog.last.title.startsWith("101–200"),"next page");
+        AlertDialog.last.items.click(null,0);check(a.editor.start==200&&a.editor.end==201&&a.scrolled==200,"match page selection and scroll");
+        for(int scenario=0;scenario<9;scenario++){
+            a=setup("cat");a.editor.setSelection(0,3);a.replaceOne("cat","dog",literal,status);a.queued();
+            if(scenario==0){a.sourceNavigationRevision++;a.editor.text="new";}
+            if(scenario==1)a.tabs.set(0,new DocumentTab());
+            if(scenario==2)a.editorSearchSession=null;
+            if(scenario==3)a.editor.setSelection(1,1);
+            if(scenario==4)a.locked=true;
+            if(scenario==5)a.editorSearchGeneration++;
+            if(scenario==6)a.editorReplacementRevision++;
+            if(scenario==7)a.sourceRouteRevision++;
+            if(scenario==8)a.cancelEditorSearch();
+            a.delivered();check(!a.editor.text.equals("dog"),"stale replacement refused "+scenario);
+        }
+        a=setup("cat");a.showSearchMatches("cat",literal,status);a.delivered();
+        a.sourceNavigationRevision++;a.editor.text="x";AlertDialog.last.items.click(null,0);
+        check(a.editor.end==0,"stale match row refused");
+        a=setup("cat");a.editor.setSelection(0,3);a.replaceOne("cat","dog",literal,status);a.queued();
+        a.findNext("cat",literal,status);check(status.text.startsWith("Replacement in progress"),"navigation preserves pending edit");a.delivered();check(a.editor.text.equals("dog"),"pending replacement completes");
+        a=setup("cat");a.editor.setSelection(0,3);a.replaceOne("cat","dog",literal,status);a.queued();
+        a.main.timeout.run();a.delivered();check(a.editor.text.equals("cat"),"timeout refuses late replacement");
+        a=setup("cat");a.showSearchMatches("cat",literal,status);a.delivered();
+        AlertDialog page=a.editorSearchPageDialog;a.editorSearchDialog=new AlertDialog();AlertDialog root=a.editorSearchDialog;
+        a.cancelEditorSearch();check(page.dismissed && root.dismissed && a.editorSearchSession==null,"pause closes search dialogs and session");
+        a=setup("cat");a.findNext("[",regex,status);a.delivered();check(!status.text.equals("Searching…"),"regex error surfaced");
+        System.out.println("PASS actual Activity callbacks: matching, paging, range/scroll and nine stale-edit guards");
+    }
+}
+class DocumentTab{}
+class Palette{int accentSoft;}
+class TextView{String text="";void setText(String s){text=s;}}
+class SearchHighlightSpan{SearchHighlightSpan(int color){}}
+interface Editable{
+    void setSpan(SearchHighlightSpan span,int a,int b,int flags);
+    Object[] getSpans(int a,int b,Class<?> type);
+    void removeSpan(SearchHighlightSpan span);
+    Editable replace(int a,int b,String text);
+    int length();
+}
+class Editor implements Editable{
+    String text="";int start,end,spans;
+    Editable getText(){return this;}
+    public String toString(){return text;}
+    public int length(){return text.length();}
+    public void setSpan(SearchHighlightSpan s,int a,int b,int f){if(a<0||b>text.length())throw new AssertionError("bad highlight");spans++;}
+    public Object[] getSpans(int a,int b,Class<?> type){SearchHighlightSpan[] out=new SearchHighlightSpan[spans];Arrays.fill(out,new SearchHighlightSpan(0));return out;}
+    public void removeSpan(SearchHighlightSpan s){spans--;}
+    public Editable replace(int a,int b,String value){text=text.substring(0,a)+value+text.substring(b);return this;}
+    int getSelectionStart(){return start;}int getSelectionEnd(){return end;}
+    void setSelection(int a,int b){if(a<0||b>text.length())throw new AssertionError("bad selection");start=a;end=b;}
+    void setSelection(int p){setSelection(p,p);}
+}
+class Handler{
+    final BlockingQueue<Runnable> queue=new LinkedBlockingQueue<>();
+    void post(Runnable r){queue.add(r);}
+    Runnable timeout;
+    void postDelayed(Runnable r,long millis){if(millis==2500)timeout=r;} // debounce is driven explicitly by each action in this fixture
+    void removeCallbacks(Runnable r){}
+}
+class Toast{
+    static final int LENGTH_SHORT=0;
+    static Toast makeText(Object c,String s,int duration){return new Toast();}void show(){}
+}
+class AlertDialog{
+    interface Dismiss{void dismissed(Object dialog);}
+    Dismiss onDismiss; boolean dismissed;
+    void setOnDismissListener(Dismiss callback){onDismiss=callback;}
+    void dismiss(){dismissed=true;if(onDismiss!=null)onDismiss.dismissed(this);}
+    interface Click{void click(Object dialog,int index);}
+    static Builder last;
+    static class Builder{
+        String title;String[] labels;Click items,positive,neutral;
+        Builder(Object context){}
+        Builder setTitle(String s){title=s;return this;}
+        Builder setItems(String[] s,Click c){labels=s;items=c;return this;}
+        Builder setNegativeButton(String s,Click c){return this;}
+        Builder setPositiveButton(String s,Click c){positive=c;return this;}
+        Builder setNeutralButton(String s,Click c){neutral=c;return this;}
+        AlertDialog show(){last=this;return new AlertDialog();}
+    }
+}

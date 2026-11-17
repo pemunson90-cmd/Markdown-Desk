@@ -7,7 +7,7 @@
         "python3",
         "verification/test_current_source_guard.py"
       ],
-      "question": "Does current source guard retain its declared source-level integration contract? (Static evidence only.)",
+      "question": "Does the source guard distinguish the current candidate from accepted installed provenance and reject invalid ancestry/identity?",
       "kind": "tooling",
       "family": "verification/test_current_source_guard.py"
     },
@@ -1076,6 +1076,16 @@
       "family": "verification/test_check_selection.py",
       "kind": "tooling",
       "question": "Does change selection avoid silent skips, detect stale ownership and avoid app tests for documentation?"
+    },
+    {
+      "id": "editor_search::run.sh",
+      "command": [
+        "bash",
+        "verification/editor_search/run.sh"
+      ],
+      "question": "Do editor search, full-context replacements, bounded paging and stale-result guards preserve document and selection semantics?",
+      "kind": "host",
+      "family": "verification/editor_search"
     }
   ],
   "families": {
@@ -2523,6 +2533,19 @@
         "verification/test_check_selection.py",
         "verification/select_checks.py",
         "verification/check_catalog.json"
+      ]
+    },
+    "verification/editor_search": {
+      "test_paths": [
+        "verification/editor_search/EditorSearchCheck.java",
+        "verification/editor_search/ExtractEditorSearch.java",
+        "verification/editor_search/MainActivity.template",
+        "verification/editor_search/run.sh"
+      ],
+      "inputs": [
+        "apps/MarkdownDesk/src/com/example/markdowndesk/EditorSearch.java",
+        "apps/MarkdownDesk/src/com/example/markdowndesk/SearchEngine.java",
+        "apps/MarkdownDesk/src/com/example/markdowndesk/MainActivity.java"
       ]
     }
   }

@@ -1,7 +1,6 @@
 package com.example.markdowndesk;
 import java.util.*;
 import java.util.concurrent.*;
-import java.util.regex.PatternSyntaxException;
 
 /** Android boundary only. DOM actions and delayed delivery are modeled, not a browser engine. */
 final class MainActivity {
@@ -130,8 +129,8 @@ final class MainActivity {
     Object matchWrap(){return new Object();}void styleDialog(AlertDialog d){}
     static final class Preferences {boolean splitHint;boolean getBoolean(String key,boolean fallback){return splitHint;}Preferences edit(){return this;}Preferences putBoolean(String key,boolean value){splitHint=value;return this;}void apply(){}}
     final Preferences preferences=new Preferences();void updateStatus(){}void hideKeyboard(){}void showKeyboard(Editor e){}
-    void changeMode(int next){setMode(next,false);}void updateSearchCount(String query,SearchEngine.Options options,TextView label){}
-    boolean find(String query,SearchEngine.Options options){return findNext(query,options,new TextView(this));}
+    void changeMode(int next){setMode(next,false);}
+    void scrollSelectedRange(int offset){scrollEditorToOffset(offset,false);}
 
     void acknowledge(){preview.commit(preview.loads.size()-1);new AnonymousClass2().onPageFinished(preview,"https://markdown.local/");}
     void settle(){main.advance(300);viewMain.advance(300);}
