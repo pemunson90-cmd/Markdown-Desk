@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Compile entire Android source with authentic API37, without producing an APK.
-# AAPT2 resources (.ap_), javac classes and D8 dex are disposable.
+# AAPT2 resources (.ap_), javac classes and D8 dex are source-check artifacts.
+# Set SOURCE_CHECK_OUTPUT to a NEW absolute directory to retain evidence without cleanup.
 set -euo pipefail
 cd -- "$(dirname -- "$0")/.."
 ROOT="$PWD"
@@ -20,9 +21,17 @@ for tool in "$BT/aapt2" "$BT/d8" java javac jar python3; do
   fi
 done
 [[ -f "$ANDROID_JAR" ]] || { echo "Missing Android 17 android.jar" >&2; exit 1; }
-TMP="$(mktemp -d)"
-trap 'rm -rf -- "$TMP"' EXIT
-mkdir -p "$TMP/compiled" "$TMP/gen" "$TMP/classes" "$TMP/dex"
+if [[ -n "${SOURCE_CHECK_OUTPUT:-}" ]]; then
+  [[ "$SOURCE_CHECK_OUTPUT" == /* && ! -e "$SOURCE_CHECK_OUTPUT" && ! -L "$SOURCE_CHECK_OUTPUT" ]] || {
+    echo "SOURCE_CHECK_OUTPUT must name a new absolute directory" >&2; exit 1;
+  }
+  TMP="$SOURCE_CHECK_OUTPUT"
+  mkdir -- "$TMP" # Exclusive creation also refuses a path created after the check.
+else
+  TMP="$(mktemp -d)"
+  trap 'rm -rf -- "$TMP"' EXIT
+fi
+mkdir -p "$TMP/compiled" "$TMP/gen" "$TMP/classes" "$TMP/dex" "$TMP/testclasses"
 mapfile -t VERSION < <(python3 - "$APP/AndroidManifest.xml" <<'PY'
 import sys,xml.etree.ElementTree as ET
 root=ET.parse(sys.argv[1]).getroot()
@@ -68,10 +77,10 @@ javac --release 11 -encoding UTF-8 -classpath "$ANDROID_JAR" \
  -d "$TMP/classes" @"$TMP/sources.txt"
 # Exercise the actual compiled coordinator terminal cancellation guard on the host.
 javac --release 11 -encoding UTF-8 -classpath "$ANDROID_JAR:$TMP/classes" \
- -d "$TMP/classes" verification/archive_reader/CoordinatorCancelGuardCheck.java
-java -cp "$TMP/classes:$ANDROID_JAR" com.example.markdowndesk.CoordinatorCancelGuardCheck
+ -d "$TMP/testclasses" verification/archive_reader/CoordinatorCancelGuardCheck.java
+java -cp "$TMP/testclasses:$TMP/classes:$ANDROID_JAR" com.example.markdowndesk.CoordinatorCancelGuardCheck
 # Test fixture is not application bytecode.
-rm -f "$TMP/classes/com/example/markdowndesk/CoordinatorCancelGuardCheck.class"
+
 jar --create --file "$TMP/classes.jar" -C "$TMP/classes" .
 "$BT/d8" --min-api "${VERSION[0]}" --release --lib "$ANDROID_JAR" \
  --output "$TMP/dex" "$TMP/classes.jar"
@@ -85,4 +94,5 @@ print('SOURCE-ONLY PASS: full Java/AAPT2/D8; no APK produced')
 for path in files:
  print(path.name,path.stat().st_size,hashlib.sha256(path.read_bytes()).hexdigest())
 PY
-# Trap destroys .ap_, .jar, .class and .dex. No APK is ever assembled.
+# Default temporary output is cleaned by the trap; explicit SOURCE_CHECK_OUTPUT is retained.
+# No APK is ever assembled.
