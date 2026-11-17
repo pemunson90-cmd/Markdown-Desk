@@ -4,7 +4,7 @@ import java.util.*;
 public final class ExtractUnifiedSearch {
     public static void main(String[] args)throws Exception {
         ParsedJavaSource source=ParsedJavaSource.parse(Path.of(args[0]));
-        Set<String> wanted=new HashSet<>(List.of("filterState","refreshFilterSummary","updateSearchStatus","finishSearchIfReady","cancel","cancelActive","retirePage","addMessagePage","addNotePage","moreMessages","moreNotes"));
+        Set<String> wanted=new HashSet<>(List.of("searchIndex","searchFailure","filterState","refreshFilterSummary","updateSearchStatus","finishSearchIfReady","cancel","cancelActive","retirePage","addMessagePage","addNotePage","moreMessages","moreNotes"));
         StringBuilder members=new StringBuilder();
         for(Tree t:source.unit.getTypeDecls())if(t instanceof ClassTree)for(Tree m:((ClassTree)t).getMembers()){
             String name=m instanceof MethodTree?((MethodTree)m).getName().toString():m instanceof VariableTree?((VariableTree)m).getName().toString():"";

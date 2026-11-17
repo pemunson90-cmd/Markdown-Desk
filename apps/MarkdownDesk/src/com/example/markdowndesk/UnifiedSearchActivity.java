@@ -385,31 +385,44 @@ public final class UnifiedSearchActivity extends Activity {
         final String tag=noteTag.getText().toString().trim();
         final String origin=NOTE_SOURCES[noteSource.getSelectedItemPosition()];
         io.execute(()->{
-            try{
-                List<ArchiveDatabase.Hit> hits=selected.includesArchive()?database.search(term,null,sender,from,to,100,0,()->generation!=token):new ArrayList<>();
-                List<ArchiveJournal.Annotation> notes=selected.includesNotes()?ArchiveAnnotationSearch.pageFiltered(
-                    new File(getFilesDir(),"claude-archive/annotations-v2.journal"),term,null,100,0,type,tag,origin):new ArrayList<>();
-                runOnUiThread(()->{
-                    if(token!=generation||isFinishing()||isDestroyed())return;
-                    indexedMatches=hits.size()+notes.size();
-                    moreMessagesAvailable=hits.size()==100;moreNotesAvailable=notes.size()==100;
-                    moreIndexedMatches=moreMessagesAvailable||moreNotesAvailable;
-                    for(ArchiveDatabase.Hit h:hits)addArchiveResult(h);
-                    if(moreMessagesAvailable)addMessagePage(token,term,sender,from,to,100);
-                    for(ArchiveJournal.Annotation a:notes)add("Note · "+a.chatTitle+" · "+a.messageDate+"\n"+a.label,v->openAnnotationHit(a));
-                    if(moreNotesAvailable)addNotePage(token,term,100,type,tag,origin);
-                    indexPending=false;
-                    finishSearchIfReady();
-                });
-            }catch(Exception failure){runOnUiThread(()->{
-                if(token!=generation)return;
+            if(token!=generation)return;
+            List<ArchiveDatabase.Hit> messageRows=new ArrayList<>();
+            List<ArchiveJournal.Annotation> noteRows=new ArrayList<>();
+            String messageFailure=null,noteFailure=null;
+            if(selected.includesArchive()){
+                try{messageRows=database.search(term,null,sender,from,to,100,0,()->generation!=token);}
+                catch(Exception failure){messageFailure=searchFailure(failure);}
+            }
+            if(token!=generation)return;
+            if(selected.includesNotes()){
+                try{noteRows=ArchiveAnnotationSearch.pageFiltered(
+                    new File(getFilesDir(),"claude-archive/annotations-v2.journal"),term,null,100,0,type,tag,origin);}
+                catch(Exception failure){noteFailure=searchFailure(failure);}
+            }
+            final List<ArchiveDatabase.Hit> hits=messageRows;
+            final List<ArchiveJournal.Annotation> notes=noteRows;
+            final String archiveError=messageFailure,noteError=noteFailure;
+            runOnUiThread(()->{
+                if(token!=generation||isFinishing()||isDestroyed())return;
+                indexedMatches=hits.size()+notes.size();
+                moreMessagesAvailable=hits.size()==100;moreNotesAvailable=notes.size()==100;
+                moreIndexedMatches=moreMessagesAvailable||moreNotesAvailable;
+                searchIncomplete|=archiveError!=null||noteError!=null;
+                if(archiveError!=null)status("Conversation index unavailable: "+archiveError+" · Tap Search to retry.");
+                for(ArchiveDatabase.Hit h:hits)addArchiveResult(h);
+                if(moreMessagesAvailable)addMessagePage(token,term,sender,from,to,100);
+                if(noteError!=null)status("Saved notes unavailable: "+noteError+" · Tap Search to retry after resolving the problem.");
+                for(ArchiveJournal.Annotation annotation:notes)add("Note · "+annotation.chatTitle+" · "+annotation.messageDate+"\n"+annotation.label,v->openAnnotationHit(annotation));
+                if(moreNotesAvailable)addNotePage(token,term,100,type,tag,origin);
                 indexPending=false;
-                searchIncomplete=true;
-                status("Indexed search unavailable");
                 finishSearchIfReady();
-                error("Archive search unavailable",failure);
-            });}
+            });
         });
+    }
+    private static String searchFailure(Exception failure){
+        String detail=failure.getMessage()==null?failure.getClass().getSimpleName():failure.getMessage();
+        detail=detail.replace('\r',' ').replace('\n',' ');
+        return detail.length()>240?detail.substring(0,240)+"…":detail;
     }
     private void retirePage(Button control){
         pageControls.remove(control);results.removeView(control);
@@ -427,6 +440,7 @@ public final class UnifiedSearchActivity extends Activity {
         control.setEnabled(false);messagePagePending=true;messagePageFailed=false;
         updateSearchStatus("Loading more message matches · "+runningScope);
         io.execute(()->{
+            if(token!=generation)return;
             try{
                 List<ArchiveDatabase.Hit> page=database.search(term,null,speaker,from,to,100,offset,()->generation!=token);
                 runOnUiThread(()->{
@@ -441,8 +455,8 @@ public final class UnifiedSearchActivity extends Activity {
             }catch(Exception failure){runOnUiThread(()->{
                 if(token!=generation||isFinishing()||isDestroyed())return;
                 messagePagePending=false;messagePageFailed=true;
-                control.setText("Retry more message matches");control.setEnabled(true);
-                finishSearchIfReady();error("Cannot load more message results",failure);
+                control.setText("Retry more message matches\n"+searchFailure(failure));control.setEnabled(true);
+                finishSearchIfReady();
             });}
         });
     }
@@ -451,6 +465,7 @@ public final class UnifiedSearchActivity extends Activity {
         control.setEnabled(false);notePagePending=true;notePageFailed=false;
         updateSearchStatus("Loading more saved-note matches · "+runningScope);
         io.execute(()->{
+            if(token!=generation)return;
             try{
                 List<ArchiveJournal.Annotation> page=ArchiveAnnotationSearch.pageFiltered(
                     new File(getFilesDir(),"claude-archive/annotations-v2.journal"),term,null,100,offset,type,tag,origin);
@@ -467,8 +482,8 @@ public final class UnifiedSearchActivity extends Activity {
             }catch(Exception failure){runOnUiThread(()->{
                 if(token!=generation||isFinishing()||isDestroyed())return;
                 notePagePending=false;notePageFailed=true;
-                control.setText("Retry more saved-note matches");control.setEnabled(true);
-                finishSearchIfReady();error("Cannot load more note results",failure);
+                control.setText("Retry more saved-note matches\n"+searchFailure(failure));control.setEnabled(true);
+                finishSearchIfReady();
             });}
         });
     }
