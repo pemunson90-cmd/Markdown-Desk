@@ -1,5 +1,7 @@
 # Release qualification in progress — 2026-11-25
 
+**Native blocker found and being repaired:** the first internal code45 build passed upgrade/table/reader checks but Archive Reader cold launch crashed before decor creation. Retained, never delivered. Existing system-bar appearance code is moved after `setContentView`; final qualification will use a second disposable v44-populated runner. See the code45 report below.
+
 - Authorized scope: reconcile preserved editor/search/Read navigation repairs with current main, add overflow-only table guidance, qualify one original-signed APK using in-place upgrade on a disposable populated runner. No Fold changes, uninstall/data clearing, main promotion, Actions or incomplete delivery.
 - Isolated branch/directory: `release/search-reader-table-20261125`, sibling `release-search-reader-table-20261125`. Started at preserved `bd66cc11c13aaeeb298d39b96a17cde4849dc656`; merged GitHub main `83365b5` (#39, policy only) without replacing later app work. Original repair checkout remains preserved; unrelated dirty main checkout untouched.
 - Stable provenance remains code39 / V2.5.0. Delivered code44 is preserved, and its APK does not include the November 17 fixes. New candidate identity is 2.5.1-beta6 / code45; no owner acceptance is implied.

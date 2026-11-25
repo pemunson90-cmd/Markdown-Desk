@@ -327,10 +327,6 @@ public final class ArchiveWorkspaceActivity extends Activity implements ArchiveI
     private void buildChrome(){
         getWindow().setStatusBarColor(palette.surface);
         getWindow().setNavigationBarColor(palette.surface);
-        android.view.WindowInsetsController bars=getWindow().getInsetsController();
-        int lightBars=android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                |android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-        if(bars!=null)bars.setSystemBarsAppearance(palette.dark?0:lightBars,lightBars);
         screen=vertical();screen.setBackgroundColor(palette.canvas);
         // Let Android calculate display-cutout, status and navigation insets.
         // Do not use the old code32 custom decorFits/insets listener: it crashed
@@ -362,6 +358,11 @@ public final class ArchiveWorkspaceActivity extends Activity implements ArchiveI
         nav.addView(controls);screen.addView(nav,new LinearLayout.LayoutParams(-1,-2));
         pane=vertical();screen.addView(pane,new LinearLayout.LayoutParams(-1,0,1));
         setContentView(screen);
+        // setContentView creates the decor required by PhoneWindow on cold launch.
+        android.view.WindowInsetsController bars=getWindow().getInsetsController();
+        int lightBars=android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                |android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+        if(bars!=null)bars.setSystemBarsAppearance(palette.dark?0:lightBars,lightBars);
         applyFocusChrome();
     }
     private void action(String label,View.OnClickListener tap){
