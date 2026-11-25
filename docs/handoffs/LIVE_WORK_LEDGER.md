@@ -1,14 +1,15 @@
-# Release qualification in progress — 2026-11-25
+# Qualified code45 handoff - 2026-11-25
 
-**Native blocker found and being repaired:** the first internal code45 build passed upgrade/table/reader checks but Archive Reader cold launch crashed before decor creation. Retained, never delivered. Existing system-bar appearance code is moved after `setContentView`; final qualification will use a second disposable v44-populated runner. See the code45 report below.
+Final 2.5.1-beta6/code45 APK qualified on a fresh populated API36 runner using direct original-signed v44-to-v45 in-place upgrade. All12 private files were byte-identical before first launch; saved document, UID and Sepia preserved. Failing-source search/retry, healthy result/return navigation, Read Find/bookmark and overflow-only table cue/swipe PASS. Native Archive cold-start crash found in the first internal build was fixed and final cases repeated; rejected artifact and runner retained, never delivered.
 
-- Authorized scope: reconcile preserved editor/search/Read navigation repairs with current main, add overflow-only table guidance, qualify one original-signed APK using in-place upgrade on a disposable populated runner. No Fold changes, uninstall/data clearing, main promotion, Actions or incomplete delivery.
-- Isolated branch/directory: `release/search-reader-table-20261125`, sibling `release-search-reader-table-20261125`. Started at preserved `bd66cc11c13aaeeb298d39b96a17cde4849dc656`; merged GitHub main `83365b5` (#39, policy only) without replacing later app work. Original repair checkout remains preserved; unrelated dirty main checkout untouched.
-- Stable provenance remains code39 / V2.5.0. Delivered code44 is preserved, and its APK does not include the November 17 fixes. New candidate identity is 2.5.1-beta6 / code45; no owner acceptance is implied.
-- Table cue uses actual scroll/client width, refreshes for resize/fonts, adds keyboard/accessibility guidance only on overflow, and hides in print. Generated CSS text does not enter quote/note text offsets. Independent review found cue taps could route to source editing; fixed by ignoring container clicks while retaining cell navigation.
-- Focused renderer/preview/navigation/print and overflow-script checks passed. Current-phone host release gate PASS; final API37 source gate PASS. Detailed retained evidence is in [code45 qualification](../verification/RELEASE_45_20261125.md). Old code39-only platform assertion corrected to compare the existing authoritative development record; renderer snapshot baselines refreshed for intentional cue CSS/script changes. These baseline updates do not change application behavior.
-- API36 disposable runner: `release-qualification-20261125`, isolated adb port5048 / emulator5592. Existing v44 populated through normal UI with saved synthetic document and Sepia; before-state evidence retained. No other runner or physical device targeted.
-- Canonical signing certificate verified through private local loader. Signing/upgrade/native acceptance are PENDING until release checks pass. Evidence and final outcome will be recorded below before delivery.
+- Final application source: `f7fc4ce17dbb52ea30723d5914d5232fb8e7e96a`; review backup `review/search-reader-table-20261125`.
+- Final APK SHA256: `e986d60b426e82d41401a58f800c4fc81fd3db27c7fca04e9c74c0a1258699db`, 5,688,256 bytes, canonical certificate verified.
+- Delivery: sibling `qualified-release-20261125/MarkdownDesk-2.5.1-beta6-v45.apk`, with checksum, metadata and reports.
+- Current-phone host gate PASS; affected Archive rerun and final full API37 source gate PASS. Unchanged host evidence reused; all18 prior owner-deferred cross-install families remain NOT RUN.
+- Code39 accepted stable and delivered v44 preserved. Pat's Fold and other sessions untouched. No uninstall/data clearing/deletion/main promotion/Actions.
+- Physical Fold, API35/API37 runtime, accessibility/provider/native ICU checks remain unverified. Existing Search Sepia system-nav contrast and saved-folder refresh-until-reopen limitations are recorded, not fixed.
+
+See [final qualification and evidence](../verification/RELEASE_45_20261125.md). Older entries below are historical checkpoints and do not supersede this final outcome.
 
 ---
 
