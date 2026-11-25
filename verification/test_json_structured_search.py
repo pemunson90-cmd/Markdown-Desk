@@ -50,7 +50,7 @@ class JsonNodeNavigation(unittest.TestCase):
         s=self.inspector
         self.assertIn('returnResults=button("Return to search results",v->finish())',s)
         self.assertIn("jsonOpenedFromSearch",s)
-        self.assertIn("if(!openedFromSearch)closeInspectorTabForSwitch()",s)
+        self.assertRegex(s, r"if\(!openedFromSearch\)\s*\{\s*saveInspectorPosition\(\);\s*closeInspectorTabForSwitch\(\);")
         self.assertIn("setIntent(intent); // Never replace the current intent when tab admission failed.",s)
 
 if __name__=="__main__":

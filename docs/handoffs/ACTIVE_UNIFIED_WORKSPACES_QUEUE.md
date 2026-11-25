@@ -230,8 +230,8 @@ The development anchor is an immutable ancestor. The guard separately checks the
 {
   "schema_version": 1,
   "development": {
-    "branch": "fix/indexed-search-fold-followup-20261112",
-    "anchor_commit": "59801c23cb2f7fc2120dd6819d4c3a73c8a0505e",
+    "branch": "review/search-reader-table-20261125",
+    "anchor_commit": "aaf203a212bdc06992a7b81f59028d728678c80f",
     "manifest": {
       "package": "com.example.markdowndesk",
       "version_code": 45,

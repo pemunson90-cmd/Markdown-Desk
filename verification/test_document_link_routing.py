@@ -37,7 +37,7 @@ class DocumentRoutingTests(unittest.TestCase):
         self.assertIn('WorkspaceDeepLinks.isArchiveLink(source)', source)
         self.assertIn('markdown?MainActivity.class:', source)
         self.assertIn('archive?ArchiveWorkspaceActivity.class:JsonExplorerActivity.class', source)
-        self.assertEqual(source.count('v->openAnnotationHit(a)'), 2)
+        self.assertEqual(source.count('v->openAnnotationHit('), 2)
         self.assertNotIn('v->openArchiveHit(a.chatId,a.messageId)', source)
         region = source.split('private void openAnnotationHit(', 1)[1].split(
             'private void openArchiveHit(', 1)[0]
@@ -61,8 +61,8 @@ class DocumentRoutingTests(unittest.TestCase):
         self.assertIn('noteTag=field("Exact tag")', source)
         self.assertIn('noteSource=choose(', source)
         self.assertIn('ArchiveAnnotationSearch.pageFiltered(', source)
-        self.assertIn('moreNotes(token,term,100,type,tag,origin)', source)
-        self.assertIn('moreNotes(token,term,offset+100,type,tag,origin)', source)
+        self.assertIn('addNotePage(token,term,100,type,tag,origin)', source)
+        self.assertIn('addNotePage(token,term,offset+page.size(),type,tag,origin)', source)
         self.assertIn('if(!type.isEmpty()&&!type.equals(a.type))continue', engine)
         self.assertIn('if(!desiredTag.isEmpty()&&!hasTag(a.tags,desiredTag))continue', engine)
         self.assertIn('if("markdown".equals(origin)&&!"markdown-document".equals(a.archiveId))continue', engine)

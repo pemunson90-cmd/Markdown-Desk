@@ -13,6 +13,8 @@ final class SearchHarness extends SearchBase {
         if(pendingUnifiedJump!=null && uri!=null && pendingUnifiedJump.uri.equals(uri.toString()))
             pendingUnifiedJump=null;
     }
+    // Editor Find cancellation is exercised by verification/editor_search.
+    void cancelEditorSearch() {}
     void pauseDocxExport() {}
     void cancelDocxExport() {}
     // Favorites has its own lifecycle/UI fixtures; preserve this search-only boundary.
