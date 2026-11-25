@@ -34,6 +34,7 @@ class MainActivity {
  static class Preferences {int writes;float value; Preferences edit(){return this;} Preferences putFloat(String k,float v){value=v;return this;} void apply(){writes++;}}
  static class Resources {Configuration getConfiguration(){return new Configuration();}} static class Configuration {int screenWidthDp=800;}
  Resources getResources(){return new Resources(){Configuration getConfiguration(){Configuration c=new Configuration();c.screenWidthDp=widthDp;return c;}};}
+ Button workspaceToolsButton=new Button();
  Palette palette=new Palette(); List<DocumentTab> tabs=new ArrayList<>();List<Button> buttons=new ArrayList<>(),tabButtons=new ArrayList<>();
  String pendingLongPressedTabId;
  void requestCloseTabById(String id){throw new AssertionError("Tab-close behavior belongs to the separate native regression, not the split-layout stub.");}

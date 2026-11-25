@@ -4,6 +4,8 @@ import java.io.*;import java.nio.*;import java.nio.charset.*;import java.util.*;
 class DocumentPrint {static void cancel(Object activity){}}
 class HostActivity {protected void onPause(){}protected void onDestroy(){}}
 public final class MainActivity extends HostActivity {
+ // Editor Find cancellation has separate production-callback coverage.
+ void cancelEditorSearch() {}
  void searchRestoreChanged() {}
  void beginSearchRestoreText() {}
  void endSearchRestoreText() {}

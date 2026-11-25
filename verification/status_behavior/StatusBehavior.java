@@ -27,7 +27,7 @@ public final class StatusBehavior {
     }
 
     private static void test() {
-        StatusHarness h = status("", "0 words · 0 characters · 0 lines · 0 min read · Write",
+        StatusHarness h = status("", "0 words · 0 min read",
                 "Note.md", "SAVED", true);
         eq("styled", h.saveButton.background, "clean button style");
         eq("Document saved", h.saveButton.contentDescription, "clean accessible state");
@@ -39,7 +39,7 @@ public final class StatusBehavior {
         h.wordGoal = 4;
         h.updateStatus();
         h.settle();
-        eq("3 words · 13 characters · 2 lines · 1 min read · 75% of 4 · Read", h.statusView.text, "goal/read");
+        eq("3 words · 1 min read · 75% of 4", h.statusView.text, "goal/read");
         eq("Note.md  •", h.titleView.text, "dirty title");
         eq("SAVE", h.saveButton.text, "dirty save");
         eq("Save document", h.saveButton.contentDescription, "dirty accessible action");
@@ -55,7 +55,7 @@ public final class StatusBehavior {
         h.wordGoal = 2;
         h.updateStatus();
         h.settle();
-        eq("3 words · " + unicode.length() + " characters · 2 lines · 1 min read · 100% of 2 · Split",
+        eq("3 words · 1 min read · 100% of 2",
                 h.statusView.text, "Unicode/CRLF/goal cap/split");
         eq("Note.md  ·  Read-only", h.titleView.text, "read-only title");
         eq("•••", h.saveButton.text, "saving priority");
@@ -97,22 +97,22 @@ public final class StatusBehavior {
         DocumentTab second = new DocumentTab(); second.id = "second";
         h.tabs.add(first); h.tabs.add(second); h.activeTab = 0;
         h.updateStatus();
-        eq("Calculating statistics · 7 characters · Write", h.statusView.text, "initial pending is explicit");
+        eq("Calculating word count…", h.statusView.text, "initial pending is explicit");
         eq(0, h.editor.text.copies, "no immediate editor snapshot");
         h.settle();
-        eq("2 words · 7 characters · 1 lines · 1 min read · Write", h.statusView.text, "settled count");
+        eq("2 words · 1 min read", h.statusView.text, "settled count");
         eq(1, h.editor.text.copies, "one debounced snapshot");
         h.mode = StatusHarness.MODE_PREVIEW;
         h.wordGoal = 4;
         h.updateStatus();
-        eq("2 words · 7 characters · 1 lines · 1 min read · 50% of 4 · Read", h.statusView.text, "cached counts format current mode/goal");
+        eq("2 words · 1 min read · 50% of 4", h.statusView.text, "cached counts format current mode/goal");
         eq(0, h.main.delayed.size(), "non-text status update reuses exact result");
         eq(1, h.editor.text.copies, "no snapshot for cached refresh");
         for (int i = 0; i < 1000; i++) h.changed("one two three", false);
         eq(1, h.main.delayed.size(), "burst has one debounce callback");
         eq(0, h.worker().tasks.size(), "burst does not queue worker before debounce");
         eq(0, h.editor.text.copies, "burst makes no editor snapshots");
-        eq("Calculating statistics · 13 characters · Read", h.statusView.text, "new edit hides stale counts and goal");
+        eq("Calculating word count…", h.statusView.text, "new edit hides stale counts and goal");
         eq("Note.md  •", h.titleView.text, "dirty title immediate");
         eq("SAVE", h.saveButton.text, "save immediate");
         eq(true, first.dirty, "active tab dirty immediate");
@@ -120,35 +120,35 @@ public final class StatusBehavior {
         h.worker().drain(); // Result posted, then a new edit.
         h.changed("four", false);
         h.main.runPosted();
-        eq("Calculating statistics · 4 characters · Read", h.statusView.text, "queued stale completion cannot overwrite edit");
+        eq("Calculating word count…", h.statusView.text, "queued stale completion cannot overwrite edit");
         h.settle();
-        eq("1 word · 4 characters · 1 lines · 1 min read · 25% of 4 · Read", h.statusView.text, "latest edit settles");
+        eq("1 word · 1 min read · 25% of 4", h.statusView.text, "latest edit settles");
         h.changed("old tab text", false);
         h.main.runDelayed();
         h.worker().drain();
         h.activeTab = 1; // Deliberately same revision: identity must independently reject old result.
         h.main.runPosted();
-        eq("Calculating statistics · 12 characters · Read", h.statusView.text, "identity rejects old tab completion");
+        eq("Calculating word count…", h.statusView.text, "identity rejects old tab completion");
         h.changed("replacement\r\n", true); // Programmatic restore suppresses dirty side effects.
         h.dirty = false;
         long prior = h.revision();
         h.updateStatus();
         eq(false, second.dirty, "suppressed restore does not dirty tab");
         h.settle();
-        eq("1 word · 13 characters · 2 lines · 1 min read · 25% of 4 · Read", h.statusView.text, "suppressed restore receives fresh stats");
+        eq("1 word · 1 min read · 25% of 4", h.statusView.text, "suppressed restore receives fresh stats");
         h.changed("same length!\n", true);
         eq(prior + 1, h.revision(), "suppressed same-length replacement increments revision");
         h.updateStatus(); h.settle();
-        eq("2 words · 13 characters · 2 lines · 1 min read · 50% of 4 · Read", h.statusView.text, "same-length replacement cannot use old counts");
+        eq("2 words · 1 min read · 50% of 4", h.statusView.text, "same-length replacement cannot use old counts");
         Locale old = Locale.getDefault();
         try {
             h.changed("locale text", false); h.main.runDelayed();
             h.worker().drain();
             Locale.setDefault(old.equals(Locale.FRANCE) ? Locale.US : Locale.FRANCE);
             h.main.runPosted();
-            eq("Calculating statistics · 11 characters · Read", h.statusView.text, "locale rejects prior completion");
+            eq("Calculating word count…", h.statusView.text, "locale rejects prior completion");
             h.updateStatus(); h.settle();
-            eq("2 words · 11 characters · 1 lines · 1 min read · 50% of 4 · Read", h.statusView.text, "new locale recomputes");
+            eq("2 words · 1 min read · 50% of 4", h.statusView.text, "new locale recomputes");
         } finally { Locale.setDefault(old); }
         h.changed("closing", false); h.main.runDelayed();
         h.worker().drain();
@@ -157,7 +157,7 @@ public final class StatusBehavior {
         eq(true, h.worker().isShutdown(), "lifecycle shuts down dedicated worker");
         eq(0, h.main.posted.size(), "lifecycle removes posted completion");
         eq(0, h.main.delayed.size(), "lifecycle removes debounce");
-        eq("Calculating statistics · 7 characters · Read", h.statusView.text, "no result after destruction");
+        eq("Calculating word count…", h.statusView.text, "no result after destruction");
         eq(0, h.io.tasks.size(), "statistics do not queue save IO");
         eq(0, h.renderIo.tasks.size(), "statistics do not queue render IO");
     }

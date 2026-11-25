@@ -2,6 +2,8 @@ package com.example.markdowndesk;
 import java.text.SimpleDateFormat;import android.content.*;import android.view.*;import android.widget.*;import android.os.*;import java.util.*;import java.util.concurrent.*;
 class ProtectedBase {protected void onPause(){}protected void onDestroy(){}}
 final class ProtectedHarness extends ProtectedBase {
+ // Editor Find cancellation has separate production-callback coverage.
+ void cancelEditorSearch() {}
     void pauseDocxExport() {}
     void cancelDocxExport() {}
     void cancelWorkspaceFavorites() {} // Unrelated UI; retained production lifecycle elsewhere
