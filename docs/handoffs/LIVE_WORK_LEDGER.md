@@ -1,3 +1,15 @@
+# Release qualification in progress — 2026-11-25
+
+- Authorized scope: reconcile preserved editor/search/Read navigation repairs with current main, add overflow-only table guidance, qualify one original-signed APK using in-place upgrade on a disposable populated runner. No Fold changes, uninstall/data clearing, main promotion, Actions or incomplete delivery.
+- Isolated branch/directory: `release/search-reader-table-20261125`, sibling `release-search-reader-table-20261125`. Started at preserved `bd66cc11c13aaeeb298d39b96a17cde4849dc656`; merged GitHub main `83365b5` (#39, policy only) without replacing later app work. Original repair checkout remains preserved; unrelated dirty main checkout untouched.
+- Stable provenance remains code39 / V2.5.0. Delivered code44 is preserved, and its APK does not include the November 17 fixes. New candidate identity is 2.5.1-beta6 / code45; no owner acceptance is implied.
+- Table cue uses actual scroll/client width, refreshes for resize/fonts, adds keyboard/accessibility guidance only on overflow, and hides in print. Generated CSS text does not enter quote/note text offsets. Independent review found cue taps could route to source editing; fixed by ignoring container clicks while retaining cell navigation.
+- Focused renderer/preview/navigation/print and overflow-script checks passed. Release suite is in progress. Old code39-only platform assertion corrected to compare the existing authoritative development record; renderer snapshot baselines refreshed for intentional cue CSS/script changes. These baseline updates do not change application behavior.
+- API36 disposable runner: `release-qualification-20261125`, isolated adb port5048 / emulator5592. Existing v44 populated through normal UI with saved synthetic document and Sepia; before-state evidence retained. No other runner or physical device targeted.
+- Canonical signing certificate verified through private local loader. Signing/upgrade/native acceptance are PENDING until release checks pass. Evidence and final outcome will be recorded below before delivery.
+
+---
+
 # Current local handoff - verified 2026-11-17
 
 - **Owner and state:** existing editor/search lane is completed and idle on `codex/editor-search-repair`, application checkpoint `3af8de45177e3c28bff55cfb94285a69a7c52d53`. This local repair clone has no tracked or untracked changes at this pre-documentation checkpoint. No new development is started by this status refresh.

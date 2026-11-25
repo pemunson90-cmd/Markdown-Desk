@@ -1096,6 +1096,16 @@
       "question": "Do applied query identity, page counts, retries and cancellation retain correct Unified Search results?",
       "kind": "host",
       "family": "verification/unified_search_ui"
+    },
+    {
+      "id": "table_overflow::run.sh",
+      "command": [
+        "bash",
+        "verification/table_overflow/run.sh"
+      ],
+      "question": "Do the actual renderer scripts show guidance only for overflowing tables and preserve Read mode on cue clicks?",
+      "kind": "behavior",
+      "family": "verification/table_overflow"
     }
   ],
   "families": {
@@ -2566,6 +2576,16 @@
         "verification/unified_search_ui/ExtractUnifiedSearch.java",
         "verification/unified_search_ui/UnifiedSearchActivity.template",
         "verification/unified_search_ui/run.sh"
+      ]
+    },
+    "verification/table_overflow": {
+      "inputs": [
+        "apps/MarkdownDesk/src/com/example/markdowndesk/MarkdownRenderer.java"
+      ],
+      "test_paths": [
+        "verification/table_overflow/EmitTableFixture.java",
+        "verification/table_overflow/check.cjs",
+        "verification/table_overflow/run.sh"
       ]
     }
   }

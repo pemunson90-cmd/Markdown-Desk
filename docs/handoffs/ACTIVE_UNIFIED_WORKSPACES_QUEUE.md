@@ -234,8 +234,8 @@ The development anchor is an immutable ancestor. The guard separately checks the
     "anchor_commit": "59801c23cb2f7fc2120dd6819d4c3a73c8a0505e",
     "manifest": {
       "package": "com.example.markdowndesk",
-      "version_code": 44,
-      "version_name": "2.5.1-beta5",
+      "version_code": 45,
+      "version_name": "2.5.1-beta6",
       "min_sdk": 35,
       "target_sdk": 37
     }

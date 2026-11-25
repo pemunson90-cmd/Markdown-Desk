@@ -2,6 +2,7 @@
 """Offline Android platform/build contract; never builds or signs an APK."""
 from pathlib import Path
 import re
+from check_current_source import source_record
 import unittest
 import xml.etree.ElementTree as ET
 
@@ -27,8 +28,9 @@ class ToolchainContract(unittest.TestCase):
         manifest = ET.parse(MANIFEST).getroot()
         sdk = manifest.find("uses-sdk")
         self.assertEqual(manifest.get("package"), "com.example.markdowndesk")
-        self.assertEqual(int(manifest.get(ANDROID + "versionCode")), 39)
-        self.assertEqual(manifest.get(ANDROID + "versionName"), "2.5.0-unified-workspaces")
+        declared = source_record(ROOT)["development"]["manifest"]
+        self.assertEqual(int(manifest.get(ANDROID + "versionCode")), declared["version_code"])
+        self.assertEqual(manifest.get(ANDROID + "versionName"), declared["version_name"])
         self.assertEqual(int(sdk.get(ANDROID + "minSdkVersion")), 35)
         self.assertEqual(int(sdk.get(ANDROID + "targetSdkVersion")), 37)
 
