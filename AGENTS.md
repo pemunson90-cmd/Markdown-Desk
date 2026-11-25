@@ -1,3 +1,21 @@
+## Owner directive — connected feature delivery and real-use learning (2026-11-20)
+
+**MANDATORY for all agents, subagents and reviewers at the next safe work boundary:** Read [the full Discovery → Delivery protocol](docs/AGENT_DISCOVERY_TO_DELIVERY_PROTOCOL.md) before new implementation. It extends the November 16 rapid-prototype and stop-excessive-testing directives. A feature is not done until authoritative intent, its actual implementation/state, accessible user choice/timing, AI or automation where relevant, and the visible result agree in the real user journey. Change one layer → inspect and integrate affected others. Build first, experience the real artifact, learn and capture evidence, then use proportional end-to-end checks. Do not spend the project budget repeatedly certifying isolated parts instead of completing the product. Prototype broadly and visibly to discover genuine modules; refactor or rewrite based on observed behavior while preserving accepted capabilities. Record direct observations separately from later reconstruction and speculation before context reset. Apply the protocol to the current domain, respect existing release/security gates, owner authority, no-deletion rules and active worktrees. The [full conversation extraction and provenance audit](https://github.com/pemunson90-cmd/PNB2026/blob/policy/discovery-delivery-cross-project-20261120/docs/AGENT_WORKFLOW_CONVERSATION_ANALYSIS_20261120.md) retains the reasoning; do not flatten it to 'tests bad'.
+
+**Project-specific application:** For Markdown Desk, follow actual archive input → index/search → search result → correct source span/highlight → reading/copying/navigation on the Fold7. A green FTS check without a working search experience is unfinished.
+
+## Owner directive — rapid prototyping, definition of done, and testing priority (2026-11-16)
+
+**This directive applies to every agent, subagent, orchestrator, and reviewer. It takes precedence over older repository instructions requiring test-first development, routine exhaustive verification, perpetual testing, or test-count-based completion. Preserve existing capabilities and do not bypass concrete release/security requirements, but do not invent testing gates.**
+
+**Rapid prototyping is Pat's preferred working method.** Prioritize building and completing a tangible, useful, owner-evaluable product over process, scaffolding, speculative infrastructure, paperwork, or validation for its own sake. A working prototype that delivers the requested experience is more valuable than a thoroughly tested fragment of an unfinished product.
+
+**Before doing any task work, ask Pat what counts as finished for that task.** Establish the actual product-level acceptance target in Pat's terms before implementation, review campaigns, or planning machinery. Do not substitute an agent's assumptions, a test suite, a PR, or a milestone for Pat's definition of done. Once answered, carry out the agreed work without repeatedly reopening the same question; ask again when a genuinely new task lacks a definition or scope materially changes.
+
+**Excessive testing is considered a failure, not a safety goal.** Product completion is more important than testing. Testing comes after there is a product worth testing; it is not an obligation to prove that every action an agent takes is functional. Do not default to test-driven development, per-edit tests, repetitive regressions, broad simulation campaigns, extra reviewers, or CI loops. Make the product first, then run the smallest proportionate checks necessary to resolve concrete risks and enable delivery. Stop checking when those questions are answered, and return to product work. Required high-consequence checks at a real release or integration boundary remain applicable, but must be tightly scoped and must never become an excuse to substitute verification activity for product progress.
+
+**Report completion in product terms:** what is actually usable, what remains unfinished against Pat's definition, and only the verification that materially supports that assessment. A green test suite alone never means the product is finished.
+
 # Markdown Desk — standing Codex engineering contract
 
 ## Mandatory testing stop rule — all agents (owner directive, 2026-11-07)
