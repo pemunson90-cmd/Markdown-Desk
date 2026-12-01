@@ -48,7 +48,15 @@ final class NavigationPicker {
             NavigationChoices.Row item = getItem(position);
             String label = item.title + (item.detail.isEmpty() ? "" : "\n" + item.detail);
             row.setTag(new Binding(displayed, position));
-            row.setText(label);
+            android.text.SpannableString styled = new android.text.SpannableString(label);
+            if (!item.detail.isEmpty()) {
+                int start = item.title.length() + 1;
+                styled.setSpan(new android.text.style.RelativeSizeSpan(0.86f), start, label.length(), 0);
+                styled.setSpan(new android.text.style.ForegroundColorSpan(
+                        UiTheme.readableForeground(palette.muted, palette.raised)), start, label.length(), 0);
+                styled.setSpan(new android.text.style.StyleSpan(Typeface.BOLD), 0, item.title.length(), 0);
+            }
+            row.setText(styled);
             row.setContentDescription(label);
             row.setTextColor(UiTheme.readableForeground(palette.text, palette.raised));
             row.setTextSize(16);
@@ -156,7 +164,12 @@ final class NavigationPicker {
     }
     private void updateStatus() {
         int count = adapter.getCount();
-        status.setText(count == 0 ? "No matching results" : count + " of " + total + " · type to filter");
+        boolean filtering = search.length() > 0;
+        if (dialog.getButton(AlertDialog.BUTTON_NEUTRAL) != null) {
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setVisibility(filtering ? View.VISIBLE : View.GONE);
+        }
+        status.setText(count == 0 ? "No matches. Try a shorter search."
+                : filtering ? count + " of " + total : total + (total == 1 ? " item" : " items"));
     }
     private void select(NavigationChoices.Snapshot snapshot, int position) {
         if (closed) return;
