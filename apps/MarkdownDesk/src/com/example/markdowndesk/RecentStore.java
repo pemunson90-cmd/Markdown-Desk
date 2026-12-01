@@ -64,11 +64,15 @@ public final class RecentStore {
     }
 
     public static void touch(Context context, String str, String str2) {
+        touch(context, str, str2, null);
+    }
+
+    static void touch(Context context, String str, String str2, String replacedUri) {
         if (!canUpdate(context)) return;
         ArrayList arrayList = new ArrayList();
         arrayList.add(new Item(str, str2, System.currentTimeMillis()));
         for (Item item : read(context)) {
-            if (!item.uri.equals(str) && arrayList.size() < 12) {
+            if (!item.uri.equals(str) && !item.uri.equals(replacedUri) && arrayList.size() < 12) {
                 arrayList.add(item);
             }
         }

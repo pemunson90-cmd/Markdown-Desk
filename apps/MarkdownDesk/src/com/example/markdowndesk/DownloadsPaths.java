@@ -20,7 +20,9 @@ final class DownloadsPaths {
         final String name;
         final String relative;
         final boolean directory;
-        Entry(String name, String relative, boolean directory) {
+        final long modified;
+        Entry(String name, String relative, boolean directory, long modified) {
+            this.modified = modified;
             this.name = name;
             this.relative = relative;
             this.directory = directory;
@@ -96,7 +98,7 @@ final class DownloadsPaths {
                 } catch (IOException rejected) {
                     continue;
                 }
-                entries.add(new Entry(name, child, isDirectory));
+                entries.add(new Entry(name, child, isDirectory, isDirectory ? 0L : candidate.toFile().lastModified()));
             }
         }
         Collections.sort(entries, Comparator

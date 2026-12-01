@@ -195,8 +195,9 @@ public class KineticEditText extends EditText {
     protected void onDraw(Canvas canvas) {
         if (getLayout() != null && this.currentLine && isFocused()) {
             int lineForOffset = getLayout().getLineForOffset(Math.max(0, Math.min(length(), getSelectionEnd())));
-            int lineTop = (getLayout().getLineTop(lineForOffset) + getTotalPaddingTop()) - getScrollY();
-            int lineBottom = (getLayout().getLineBottom(lineForOffset) + getTotalPaddingTop()) - getScrollY();
+            // View draws into a canvas already translated for scrolling.
+            int lineTop = getLayout().getLineTop(lineForOffset) + getTotalPaddingTop();
+            int lineBottom = getLayout().getLineBottom(lineForOffset) + getTotalPaddingTop();
             this.chromePaint.setColor(this.activeLineColor);
             canvas.drawRect(0.0f, lineTop, getWidth(), lineBottom, this.chromePaint);
         }
@@ -215,7 +216,7 @@ public class KineticEditText extends EditText {
             int offset = getLayout().getLineStart(visualLine);
             int logical = logicalLineForOffset(offset);
             if (logical >= logicalLineStarts.size() || logicalLineStarts.start(logical) != offset) continue;
-            float lineBaseline = (getLayout().getLineBaseline(visualLine) + getTotalPaddingTop()) - getScrollY();
+            float lineBaseline = getLayout().getLineBaseline(visualLine) + getTotalPaddingTop();
             canvas.drawText(Integer.toString(logical + 1), fRound, lineBaseline, this.chromePaint);
         }
     }

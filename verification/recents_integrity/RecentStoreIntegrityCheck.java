@@ -48,6 +48,15 @@ public final class RecentStoreIntegrityCheck {
                 "stored URI survives valid read");
         RecentStore.remove(ctx,"content://new");
         ok(RecentStore.read(ctx).isEmpty(), "explicit remove works for valid Recents");
+        RecentStore.touch(ctx,"content://keep","Other");
+        RecentStore.touch(ctx,"content://old","Old");
+        RecentStore.touch(ctx,"content://destination","New");
+        int beforeRepair = prefs.mutations;
+        RecentStore.touch(ctx,"content://destination","New","content://old");
+        ok(prefs.mutations == beforeRepair + 1, "repair must use one preference write");
+        ok(RecentStore.read(ctx).size() == 2, "repair deduplicates both URIs");
+        ok("content://destination".equals(RecentStore.read(ctx).get(0).uri)
+                && "content://keep".equals(RecentStore.read(ctx).get(1).uri), "repair preserves other entries");
         System.out.println("PASS: corrupt Recents read/touch/remove are non-destructive; valid add/remove intact");
     }
 }
