@@ -1,22 +1,18 @@
 name: Host regression and production recoverability
 on:
-  pull_request:
-    # Draft PRs are active development. Run hosted checks when ready for review;
-    # local Codex tests are used while the branch is in progress.
-    types: [opened, reopened, synchronize, ready_for_review]
-    paths:
-      - 'apps/MarkdownDesk/src/**'
-      - 'apps/MarkdownDesk/test/**'
-      - 'shared/**'
-      - 'verification/**'
-      - '.github/workflows/host-regression.yml'
   workflow_dispatch:
+    inputs:
+      pat_approved:
+        description: Pat explicitly approved this delivery verification scope
+        type: boolean
+        required: true
+        default: false
 permissions:
   contents: read
 jobs:
   host:
     # Avoid expensive CI reruns for every commit in an explicitly draft PR.
-    if: ${{ github.event_name == 'workflow_dispatch' || !github.event.pull_request.draft }}
+    if: ${{ inputs.pat_approved == true && (github.event_name == 'workflow_dispatch' || !github.event.pull_request.draft) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:

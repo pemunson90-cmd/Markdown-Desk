@@ -1,9 +1,12 @@
 name: Moonshot native interaction proof
 on:
-  push:
-    branches: [moonshot/professional-upgrade-20261031, release/2.3.1-readerlinks, release/2.3.2-emaillinks]
-    paths: ['.github/workflows/moonshot-native-proof.yml', 'verification/navigation_ui/native_smoke.py', 'verification/navigation_choices/**', 'apps/MarkdownDesk/src/com/example/markdowndesk/NavigationChoices.java', 'verification/navigation_ui/reader_links_smoke.py']
   workflow_dispatch:
+    inputs:
+      pat_approved:
+        description: Pat explicitly approved this delivery verification scope
+        type: boolean
+        required: true
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -11,6 +14,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   android:
+    if: ${{ inputs.pat_approved == true }}
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:

@@ -1,9 +1,12 @@
 name: Moonshot recovery source and Android verification
 on:
-  push:
-    branches: [moonshot/professional-upgrade-20261031]
-    paths: ['.github/workflows/moonshot-recovery-verify.yml']
   workflow_dispatch:
+    inputs:
+      pat_approved:
+        description: Pat explicitly approved this delivery verification scope
+        type: boolean
+        required: true
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -11,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   recover:
-    if: github.ref == 'refs/heads/moonshot/professional-upgrade-20261031'
+    if: ${{ inputs.pat_approved == true && (github.ref == 'refs/heads/moonshot/professional-upgrade-20261031') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     permissions:
@@ -54,6 +57,7 @@ jobs:
           path: ${{ runner.temp }}/source-proof/
           retention-days: 7
   host:
+    if: ${{ inputs.pat_approved == true }}
     needs: recover
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -85,6 +89,7 @@ jobs:
           path: ${{ runner.temp }}/host-proof/
           retention-days: 7
   android:
+    if: ${{ inputs.pat_approved == true }}
     needs: recover
     runs-on: ubuntu-24.04
     timeout-minutes: 35
