@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
+if [[ "${PAT_TEST_APPROVED:-}" != 1 ]]; then
+  echo 'Actual Pat approval for this delivery scope is required; nothing run.' >&2
+  exit 2
+fi
 cd "$(dirname "$0")/.."
 OUT="$PWD/verification/build/host"
 mkdir -p "$OUT/renderer" "$OUT/splash" "$OUT/tmp"

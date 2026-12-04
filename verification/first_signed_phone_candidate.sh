@@ -2,6 +2,10 @@
 # First phone-test APK ONLY. Never run until all non-deferred features and
 # locally applicable host/source gates pass. No GitHub Actions, main push or release.
 set -euo pipefail
+if [[ "${PAT_TEST_APPROVED:-}" != 1 ]]; then
+  echo 'Actual Pat approval for this delivery scope is required; nothing run.' >&2
+  exit 2
+fi
 cd -- "$(dirname -- "$0")/.."
 BRANCH="integration/unified-workspaces-20261106"
 CERT="a163cea419108eb595f3dcb01de16feca878368d4ffc6efc58eb9a8358b6be01"
