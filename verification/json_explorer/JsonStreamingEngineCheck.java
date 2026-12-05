@@ -13,6 +13,9 @@ public final class JsonStreamingEngineCheck {
         catch(IOException expected){}
     }
     public static void main(String[] args)throws Exception{
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         eq(scan("{\"a\":[null,true,3,\"x\"],\"b\":{\"z\":2}}",Collections.emptyList(),0).entries.size(),2);
         List<JsonExplorerEngine.Step> path=Arrays.asList(JsonExplorerEngine.Step.field("a"),JsonExplorerEngine.Step.element(3));
         eq(scan("{\"a\":[null,true,3,\"x\"]}",path,0).value,"x");

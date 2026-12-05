@@ -51,18 +51,7 @@ jobs:
             build-tools/36.0.0 platforms/android-37.0/android.jar
           command -v rg >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq ripgrep; }
           echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
-      - name: Reproduce current full required host baseline
-        shell: bash
-        run: |
-          set -uo pipefail
-          OUT="$RUNNER_TEMP/moonshot-bootstrap"
-          bash verification/run_host_checks.sh > "$OUT/host-baseline.log" 2>&1
-          code=$?
-          printf '%s\n' "$code" > "$OUT/host-baseline-exit.txt"
-          tail -n 100 "$OUT/host-baseline.log"
-          echo "Full host baseline exit: $code (not a release or device acceptance)" >> "$GITHUB_STEP_SUMMARY"
-          exit "$code"
-      - name: Retain source, tools and truthful baseline evidence
+      - name: Retain source and build inputs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:

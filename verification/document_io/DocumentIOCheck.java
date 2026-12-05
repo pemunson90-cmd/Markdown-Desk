@@ -346,6 +346,9 @@ public final class DocumentIOCheck {
         });
     }
     public static void main(String[] args) {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         if (args.length == 0) { preservation(); remaining(); }
         else if (args.length == 1 && "--safety".equals(args[0])) safety();
         else throw new IllegalArgumentException("usage: DocumentIOCheck [--safety]");

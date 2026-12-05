@@ -16,6 +16,9 @@ public final class ExportReceiptCheck {
         catch(IOException expected){}
     }
     public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         byte[] source=("Complete export with emoji 💜 and line breaks\r\n").repeat(150).getBytes(StandardCharsets.UTF_8);
         ByteArrayOutputStream store=new ByteArrayOutputStream();
         ExportReceipt.Sink sink=new ExportReceipt.Sink(store);

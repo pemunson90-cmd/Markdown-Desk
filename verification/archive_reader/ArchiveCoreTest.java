@@ -107,6 +107,9 @@ public final class ArchiveCoreTest {
         System.out.println("PASS: fsynced journal, edits/tombstones, master links only, Markdown sidecars and corruption detection");
     }
     public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         testImporter();testMalformed();testJournalAndIndexes();
         System.out.println("ARCHIVE CORE HOST ACCEPTANCE PASS");
     }

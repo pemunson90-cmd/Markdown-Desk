@@ -211,5 +211,8 @@ public final class PinLifecycleCheck {
             rejects(()->open(f),"full BEGIN stage must reserve CLOSE before promotion");check(Files.exists(stage)&&Arrays.equals(bytes,Files.readAllBytes(stage))&&!Files.exists(f.parent.resolve("history_control/"+begin.name())),"over-reserved BEGIN stage preserved");
         }
     }
-    public static void main(String[] args)throws Exception {lifecycle();sources();callbacks();stagesAndFaults();callbackFaults();allowance();overQuota();invalidEvidence();promotedCloseFinalCallback();knownEvidenceOmission();stagedBeginReservation();System.out.println("History pin lifecycle: "+checks+" checks PASS");}
+    public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }lifecycle();sources();callbacks();stagesAndFaults();callbackFaults();allowance();overQuota();invalidEvidence();promotedCloseFinalCallback();knownEvidenceOmission();stagedBeginReservation();System.out.println("History pin lifecycle: "+checks+" checks PASS");}
 }

@@ -3,6 +3,9 @@ import java.nio.file.*;
 import java.util.*;
 public final class ExtractEditorSearch {
     public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         ParsedJavaSource source=ParsedJavaSource.parse(Path.of(args[0]));
         Set<String> wanted=new HashSet<>(List.of("cancelEditorSearch","editorSearchDialog","editorSearchPageDialog","editorPendingReplacement","editorReplacementRevision","editorSearchGeneration","editorSearchSession","editorSearchDebounce","editorLastQuery","editorLastOptions","editorLastRevision","editorLastEmpty","EDITOR_SEARCH_WORKER","editorSearchWorker","sameEditorQuery","updateSearchCount","runEditorSearch","editorSearchCurrent","applyEditorSearch","navigateEditorSearchMatch","showEditorSearchPage","clearSearchHighlights","findNext","showSearchMatches","replaceOne","replaceAll"));
         StringBuilder members=new StringBuilder();

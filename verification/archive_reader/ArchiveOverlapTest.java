@@ -21,6 +21,9 @@ public final class ArchiveOverlapTest {
         check(source.contentEquals(reconstructed),"round trip did not preserve the source");
     }
     public static void main(String[] args){
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         String input="😀💜👩🏽»foo\n".repeat(15_000);
         roundtrip(input,4087);roundtrip(input,4096);roundtrip(input,31);
         Random random=new Random(420);

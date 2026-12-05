@@ -1,3 +1,7 @@
+## Testing execution update, 2026-12-04
+
+Delivery-only approval and explicit check selection are operational on this branch. See [inventory and static audit](../maintenance/TEST_INVENTORY_20261204.md). Earlier executed results below remain historical evidence, not instructions to rerun suites. No tests or builds were run for this policy work. Product scope and ownership are unchanged; adopt at the next safe boundary.
+
 # Qualified code45 handoff - 2026-11-25
 
 Final 2.5.1-beta6/code45 APK qualified on a fresh populated API36 runner using direct original-signed v44-to-v45 in-place upgrade. All12 private files were byte-identical before first launch; saved document, UID and Sepia preserved. Failing-source search/retry, healthy result/return navigation, Read Find/bookmark and overflow-only table cue/swipe PASS. Native Archive cold-start crash found in the first internal build was fixed and final cases repeated; rejected artifact and runner retained, never delivered.

@@ -125,6 +125,9 @@ public final class WorkspaceFavoritesUiCheck {
         h.cancel();
     }
     public static void main(String[] args){
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         // The modeled provider broker has process-global workers. Match the existing
         // workspace harness by exiting deterministically after test completion.
         try{

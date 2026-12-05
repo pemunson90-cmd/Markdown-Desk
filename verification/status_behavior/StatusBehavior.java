@@ -206,6 +206,9 @@ public final class StatusBehavior {
     }
 
     public static void main(String[] args) {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         if (args.length == 1 && "test".equals(args[0])) test();
         else if (args.length == 1 && "bench".equals(args[0])) bench();
         else throw new IllegalArgumentException("Use test or bench");

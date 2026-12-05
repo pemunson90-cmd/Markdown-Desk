@@ -5,6 +5,9 @@ import java.util.*;
 import javax.tools.*;
 public final class ExtractUi {
  public static void main(String[] args) throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
   String source=Files.readString(Path.of(args[0]));
   JavaCompiler compiler=ToolProvider.getSystemJavaCompiler();
   try(var fm=compiler.getStandardFileManager(null,null,null)) {

@@ -8,6 +8,9 @@ import java.util.concurrent.atomic.AtomicReference;
 /** Observe a real constructor validation, then mutate caller-owned bytes. No production hook. */
 public final class CaptureRaceCheck {
     public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         Field owned=HistoryController.CapturedRevision.class.getDeclaredField("strictUtf8");owned.setAccessible(true);
         for(int attempt=0;attempt<30;attempt++) {
             byte[] caller=new byte[8388608];Arrays.fill(caller,(byte)'a');

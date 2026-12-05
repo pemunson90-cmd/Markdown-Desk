@@ -5,6 +5,9 @@ import com.example.markdowndesk.workspace.archive.ArchiveUnicode61Phrase.Span;
 /** UTF-16 source spans across the exact segment breaks missed by FTS4 rows. */
 public final class ArchiveUnicode61PhraseCheck {
     public static void main(String[] args) {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         StringBuilder first = new StringBuilder("prefix");
         StringBuilder query = new StringBuilder();
         for (int i = 0; i < 40; i++) {

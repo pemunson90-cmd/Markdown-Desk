@@ -4,6 +4,9 @@ import java.util.Set;
 
 public final class ArchiveSourceAliasesCheck {
     public static void main(String[] args){
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         String base="content://com.android.externalstorage.documents";
         String direct=base+"/document/primary%3ADownload%2FFold+Test.json";
         String throughFolder=base+"/tree/primary%3ADownload/document/primary%3aDownload%2fFold%2BTest.json";

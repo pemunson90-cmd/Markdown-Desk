@@ -1,3 +1,8 @@
+# A flag acknowledges actual owner consent for this delivery scope.
+import os as _test_approval_os
+if _test_approval_os.environ.get("PAT_TEST_APPROVED") != "1":
+    raise SystemExit("Actual Pat approval for this delivery scope is required; no tests run.")
+
 from pathlib import Path
 from check_current_source import current_release_pair
 import re

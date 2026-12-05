@@ -28,6 +28,9 @@ public final class CompletionRestartProbe {
  }
  static void check(boolean value,String why){if(!value)throw new AssertionError(why);}
  public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
   File root=new File(args[1]);Disk disk=new Disk();ProtectionStore store=new ProtectionStore(root,disk,ProtectionStore.DEFAULT_QUOTA_BYTES);
   if(args[0].equals("create")){
    ProtectionStore.Snapshot a=store.putSnapshot("doc","content://fixture/doc","title",1,ORIGINAL,"original");

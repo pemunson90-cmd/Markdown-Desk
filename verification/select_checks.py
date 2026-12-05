@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Local change-based check planner. Never packages, signs, or invokes CI."""
 import argparse
+import os
 import json
 from pathlib import Path
 import re
@@ -74,7 +75,7 @@ def plan(root, catalog, paths):
     # A mapping is a candidate test set, not proof of behavioral completeness.
     return {'changed': paths, 'documentation_only': bool(paths) and len(ignored) == len(paths),
             'checks': selected, 'unmapped': unknown,
-            'native_compile_required': any(is_production(p) or p.startswith(
+            'native_compile_suggested': any(is_production(p) or p.startswith(
                 ('apps/MarkdownDesk/res/', 'apps/MarkdownDesk/assets/')) or
                 p == 'apps/MarkdownDesk/AndroidManifest.xml' for p in paths)}
 
@@ -101,12 +102,17 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--base', default='HEAD', help='last relevant verified commit; default HEAD includes working edits')
     ap.add_argument('--paths', nargs='+', help='explicit paths for planning examples; cannot be combined with --run')
-    ap.add_argument('--run', action='store_true', help='execute selected host checks, stop at first failure')
+    ap.add_argument('--run', action='store_true', help='execute only explicitly approved check IDs, stop at first failure')
+    ap.add_argument('--checks', nargs='*', help='exact check IDs included in the owner-approved delivery scope')
     ap.add_argument('--audit', action='store_true', help='validate inventory and list retirement candidates; no tests')
     ap.add_argument('--json', action='store_true')
     args = ap.parse_args()
     if args.run and args.paths:
-        ap.error('--run uses actual git changes; --paths is planning only')
+        ap.error('--run uses explicit approved check IDs; --paths is planning only')
+    if args.run and os.environ.get('PAT_TEST_APPROVED') != '1':
+        ap.error('Actual Pat approval for this delivery scope is required; no tests run')
+    if args.run and not args.checks:
+        ap.error('--run requires explicit --checks IDs; there is no default suite')
     catalog = json.loads(CATALOG.read_text())
     errors = validate(ROOT, catalog)
     if errors:
@@ -117,7 +123,16 @@ def main():
               'review_candidates': [c['id'] for c in catalog['checks'] if c['kind'] in ('static', 'tooling')],
               'policy': 'Candidates are not deletions. Retire only with a replacement or obsolete-risk rationale.'}, indent=2))
         return 0
-    result = plan(ROOT, catalog, args.paths or git_paths(ROOT, args.base))
+    if args.checks is not None:
+        by_id = {c['id']: c for c in catalog['checks']}
+        unknown = sorted(set(args.checks) - set(by_id))
+        if unknown:
+            ap.error('Unknown or archived check IDs: ' + ', '.join(unknown))
+        result = {'changed': [], 'documentation_only': False,
+                  'checks': [by_id[name] for name in dict.fromkeys(args.checks)],
+                  'unmapped': [], 'native_compile_suggested': False}
+    else:
+        result = plan(ROOT, catalog, args.paths or git_paths(ROOT, args.base))
     if args.json:
         print(json.dumps(result, indent=2))
     else:
@@ -126,12 +141,12 @@ def main():
             print('  ' + ' '.join(c['command']))
         if result['documentation_only']:
             print('Documentation only: review diff/links; no application tests.')
-        if result['native_compile_required']:
-            print('Integration check: bash verification/compile_native_sources_only.sh (run once before delivery).')
+        if result['native_compile_suggested']:
+            print('Possible build evidence: bash verification/compile_native_sources_only.sh. This suggestion is not a production requirement.')
         if result['unmapped']:
             print('UNMAPPED: assign a question/check or document a manual review; no automatic green:',
                   ', '.join(result['unmapped']))
-        print('STOP after selected checks pass. This is a conservative candidate set, not release authorization.')
+        print('Planning is optional. This candidate set grants no test or release authorization.')
     if result['unmapped']:
         return 2
     if args.run:

@@ -143,5 +143,8 @@ public final class AutomaticRetentionPolicyCheck {
   before=HistoryCapacityCheck.capture(bytes.parent);rejects(()->byteCapacity.setPolicy(new HistoryPolicy(Q,20),true));
   ok(HistoryCapacityCheck.same(before,HistoryCapacityCheck.capture(bytes.parent)),"byte exhaustion artifacts");
  }
- public static void main(String[] args)throws Exception{codec();authority();faults();noDeletionAndBindings();inventory();limits();byteBoundary();System.out.println("PASS automatic retention policy "+checks+" checks");}
+ public static void main(String[] args)throws Exception{
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }codec();authority();faults();noDeletionAndBindings();inventory();limits();byteBoundary();System.out.println("PASS automatic retention policy "+checks+" checks");}
 }

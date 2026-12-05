@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Exercise the real unsigned build with no signing inputs, then audit its APK."""
+# A flag acknowledges actual owner consent for this delivery scope.
+import os as _test_approval_os
+if _test_approval_os.environ.get("PAT_TEST_APPROVED") != "1":
+    raise SystemExit("Actual Pat approval for this delivery scope is required; no tests run.")
+
 import hashlib
 import os
 from pathlib import Path

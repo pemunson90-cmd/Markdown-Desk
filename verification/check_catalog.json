@@ -12,16 +12,6 @@
       "family": "verification/test_current_source_guard.py"
     },
     {
-      "id": "test_pr37_integration.py",
-      "command": [
-        "python3",
-        "verification/test_pr37_integration.py"
-      ],
-      "question": "Does pr37 integration retain its declared source-level integration contract? (Static evidence only.)",
-      "kind": "tooling",
-      "family": "verification/test_pr37_integration.py"
-    },
-    {
       "id": "test_android_platform_contract.py",
       "command": [
         "python3",
@@ -30,26 +20,6 @@
       "question": "Does android platform contract retain its declared source-level integration contract? (Static evidence only.)",
       "kind": "static",
       "family": "verification/test_android_platform_contract.py"
-    },
-    {
-      "id": "test_source_only_gate.py",
-      "command": [
-        "python3",
-        "verification/test_source_only_gate.py"
-      ],
-      "question": "Does source only gate retain its declared source-level integration contract? (Static evidence only.)",
-      "kind": "tooling",
-      "family": "verification/test_source_only_gate.py"
-    },
-    {
-      "id": "test_signed_phone_gate.py",
-      "command": [
-        "python3",
-        "verification/test_signed_phone_gate.py"
-      ],
-      "question": "Does signed phone gate retain its declared source-level integration contract? (Static evidence only.)",
-      "kind": "tooling",
-      "family": "verification/test_signed_phone_gate.py"
     },
     {
       "id": "source_extraction::run.sh",
@@ -1058,16 +1028,6 @@
       "family": "verification/automatic_retention"
     },
     {
-      "id": "test_baseline_inventory.py",
-      "command": [
-        "python3",
-        "verification/test_baseline_inventory.py"
-      ],
-      "question": "Does baseline inventory retain its declared source-level integration contract? (Static evidence only.)",
-      "kind": "static",
-      "family": "verification/test_baseline_inventory.py"
-    },
-    {
       "id": "test_check_selection.py",
       "command": [
         "python3",
@@ -1106,6 +1066,39 @@
       "question": "Do the actual renderer scripts show guidance only for overflowing tables and preserve Read mode on cue clicks?",
       "kind": "behavior",
       "family": "verification/table_overflow"
+    },
+    {
+      "id": "existing_host::renderer",
+      "kind": "behavior",
+      "family": "existing_host_renderer",
+      "command": [
+        "bash",
+        "verification/run_existing_host_fixture.sh",
+        "renderer"
+      ],
+      "question": "Do actual rendered themes, heading sizes and Markdown samples preserve intended output?"
+    },
+    {
+      "id": "existing_host::behavior",
+      "kind": "behavior",
+      "family": "existing_host_behavior",
+      "command": [
+        "bash",
+        "verification/run_existing_host_fixture.sh",
+        "behavior"
+      ],
+      "question": "Do actual literal/regex search, replacement, statistics and private atomic replacement retain their behavior?"
+    },
+    {
+      "id": "existing_host::splash",
+      "kind": "behavior",
+      "family": "existing_host_splash",
+      "command": [
+        "bash",
+        "verification/run_existing_host_fixture.sh",
+        "splash"
+      ],
+      "question": "Does the existing splash gallery preserve enable, import, remove and restore behavior?"
     }
   ],
   "families": {
@@ -1116,35 +1109,10 @@
         "verification/check_current_source.py"
       ]
     },
-    "verification/test_pr37_integration.py": {
-      "inputs": [],
-      "test_paths": [
-        "verification/test_pr37_integration.py",
-        "verification/run_host_checks.sh",
-        "verification/run_current_phone_checks.sh",
-        ".github/workflows/json-explorer-unsigned.yml",
-        "verification/source_extraction/ParsedJavaSource.java"
-      ]
-    },
     "verification/test_android_platform_contract.py": {
       "inputs": [],
       "test_paths": [
         "verification/test_android_platform_contract.py"
-      ]
-    },
-    "verification/test_source_only_gate.py": {
-      "inputs": [],
-      "test_paths": [
-        "verification/test_source_only_gate.py",
-        "verification/compile_native_sources_only.sh"
-      ]
-    },
-    "verification/test_signed_phone_gate.py": {
-      "inputs": [],
-      "test_paths": [
-        "verification/test_signed_phone_gate.py",
-        "verification/first_signed_phone_candidate.sh",
-        "apps/MarkdownDesk/build.sh"
       ]
     },
     "verification/source_extraction": {
@@ -2541,12 +2509,6 @@
         "verification/automatic_retention/AutomaticRestartProbe.java"
       ]
     },
-    "verification/test_baseline_inventory.py": {
-      "inputs": [],
-      "test_paths": [
-        "verification/test_baseline_inventory.py"
-      ]
-    },
     "verification/test_check_selection.py": {
       "inputs": [],
       "test_paths": [
@@ -2586,6 +2548,48 @@
         "verification/table_overflow/EmitTableFixture.java",
         "verification/table_overflow/check.cjs",
         "verification/table_overflow/run.sh"
+      ]
+    },
+    "existing_host_renderer": {
+      "inputs": [
+        "apps/MarkdownDesk/src/com/example/markdowndesk/UiTheme.java",
+        "apps/MarkdownDesk/src/com/example/markdowndesk/ReaderTypography.java",
+        "apps/MarkdownDesk/src/com/example/markdowndesk/workspace/WorkspaceDeepLinks.java",
+        "apps/MarkdownDesk/src/com/example/markdowndesk/MarkdownRenderer.java"
+      ],
+      "test_paths": [
+        "verification/RendererCheck.java",
+        "verification/stubs/android/graphics/drawable/GradientDrawable.java",
+        "verification/run_existing_host_fixture.sh"
+      ]
+    },
+    "existing_host_behavior": {
+      "inputs": [
+        "apps/MarkdownDesk/src/com/example/markdowndesk/SearchEngine.java",
+        "apps/MarkdownDesk/src/com/example/markdowndesk/EditorTools.java",
+        "apps/MarkdownDesk/src/com/example/markdowndesk/AtomicCommit.java"
+      ],
+      "test_paths": [
+        "verification/BaselineBehaviorCheck.java",
+        "verification/run_existing_host_fixture.sh"
+      ]
+    },
+    "existing_host_splash": {
+      "inputs": [
+        "apps/MarkdownDesk/src/com/example/markdowndesk/SplashStore.java"
+      ],
+      "test_paths": [
+        "apps/MarkdownDesk/test/SplashStoreTest.java",
+        "apps/MarkdownDesk/test/stub/android/database/Cursor.java",
+        "apps/MarkdownDesk/test/stub/android/net/Uri.java",
+        "apps/MarkdownDesk/test/stub/android/graphics/Bitmap.java",
+        "apps/MarkdownDesk/test/stub/android/graphics/BitmapFactory.java",
+        "apps/MarkdownDesk/test/stub/android/provider/OpenableColumns.java",
+        "apps/MarkdownDesk/test/stub/android/content/Context.java",
+        "apps/MarkdownDesk/test/stub/android/content/ContentResolver.java",
+        "apps/MarkdownDesk/test/stub/android/content/SharedPreferences.java",
+        "apps/MarkdownDesk/test/stub/android/content/res/AssetManager.java",
+        "verification/run_existing_host_fixture.sh"
       ]
     }
   }

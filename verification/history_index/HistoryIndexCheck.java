@@ -321,6 +321,9 @@ public final class HistoryIndexCheck {
     static final BufferedReader CONTROL=new BufferedReader(new InputStreamReader(System.in,StandardCharsets.UTF_8));
     static void boundary(String point)throws IOException {System.out.println(point);System.out.flush();if(CONTROL.readLine()==null)throw new IOException("Boundary control closed");}
     public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         if(args.length>0){
             if(args[0].equals("child")){Fixture f=new Fixture(Paths.get(args[1]));String id=f.identity.resolve("content://x","tab");ProtectionStore.Transaction tx=f.group("tab","content://x",1,true);
                 Files.writeString(f.parent.resolve("info"),id+"\n"+tx.id);f.disk.target=args[2];f.disk.child=true;f.disk.armed=true;

@@ -19,6 +19,9 @@ public final class ModeBehaviorTest {
         } catch (ReflectiveOperationException e) { throw new AssertionError("setMode", e); }
     }
     public static void main(String[] args) {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         for (int mode=0; mode<3; mode++) {
             ModeHarness h = new ModeHarness();
             h.mode=mode;

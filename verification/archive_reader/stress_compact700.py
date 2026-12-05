@@ -1,3 +1,8 @@
+# A flag acknowledges actual owner consent for this delivery scope.
+import os as _test_approval_os
+if _test_approval_os.environ.get("PAT_TEST_APPROVED") != "1":
+    raise SystemExit("Actual Pat approval for this delivery scope is required; no tests run.")
+
 import sqlite3, os, time, resource
 p=os.environ.get('ARCHIVE_STRESS_DB','/tmp/fts_compact700.sqlite')
 if os.path.exists(p): os.unlink(p)

@@ -17,6 +17,9 @@ public final class ExtractUndo {
   StringBuilder result=new StringBuilder();for(String name:names){if(!found.containsKey(name))throw new AssertionError("Missing production "+className+"."+name);result.append(found.get(name)).append('\n');}return result.toString();
  }
  public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
   Path root=Path.of(args[0]);String template=Files.readString(Path.of(args[1]));
   String kinetic=extract(root.resolve("KineticEditText.java"),"KineticEditText","HistoryActionListener","historyActionListener","setHistoryActionListener","performNativeHistoryAction","onTextContextMenuItem");
   String main=extract(root.resolve("MainActivity.java"),"MainActivity","configureEditorHistoryActions","runEditorHistoryAction","onKeyShortcut","canMutate","ensureEditor","continueMarkdownLine");

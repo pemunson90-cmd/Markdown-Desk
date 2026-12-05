@@ -3,6 +3,9 @@ import java.nio.file.*;
 import java.util.*;
 public final class ExtractUnifiedSearch {
     public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         ParsedJavaSource source=ParsedJavaSource.parse(Path.of(args[0]));
         Set<String> wanted=new HashSet<>(List.of("searchIndex","searchFailure","filterState","refreshFilterSummary","updateSearchStatus","finishSearchIfReady","cancel","cancelActive","retirePage","addMessagePage","addNotePage","moreMessages","moreNotes"));
         StringBuilder members=new StringBuilder();

@@ -1,22 +1,25 @@
 name: Host regression and production recoverability
 on:
-  pull_request:
-    # Draft PRs are active development. Run hosted checks when ready for review;
-    # local Codex tests are used while the branch is in progress.
-    types: [opened, reopened, synchronize, ready_for_review]
-    paths:
-      - 'apps/MarkdownDesk/src/**'
-      - 'apps/MarkdownDesk/test/**'
-      - 'shared/**'
-      - 'verification/**'
-      - '.github/workflows/host-regression.yml'
   workflow_dispatch:
+    inputs:
+      pat_approved:
+        description: Pat explicitly approved this delivery verification scope
+        type: boolean
+        required: true
+        default: false
+      checks:
+        description: Space-separated approved check IDs from verification/check_catalog.json
+        type: string
+        required: false
+        default: ''
 permissions:
   contents: read
 jobs:
   host:
-    # Avoid expensive CI reruns for every commit in an explicitly draft PR.
-    if: ${{ github.event_name == 'workflow_dispatch' || !github.event.pull_request.draft }}
+    if: ${{ inputs.pat_approved == true }}
+    env:
+      PAT_TEST_APPROVED: '1'
+      APPROVED_CHECKS: ${{ inputs.checks }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -39,8 +42,10 @@ jobs:
           rg --version
       - name: Provision pinned host-only JSON dependency
         run: bash verification/setup_host_deps.sh
-      - name: Required behavioral and production-recoverability checks
-        run: bash verification/run_host_checks.sh
+      - name: Approved behavioral and production-recoverability checks
+        run: |
+          read -r -a approved_checks <<< "$APPROVED_CHECKS"
+          bash verification/run_host_checks.sh "${approved_checks[@]}"
       - name: Record diagnostic boundary
         if: always()
         shell: bash

@@ -4,6 +4,9 @@ public final class UiTest {
  static void check(boolean ok,String label){checks++;if(!ok){failures++;System.err.println("FAIL "+label);}}
  static void near(float value,float expected,String label){check(Math.abs(value-expected)<.00001,label);}
  public static void main(String[] args){
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
   MainActivity a=new MainActivity();String full="A very long complete document name.md";
   a.tabs.add(new MainActivity.DocumentTab(full,true));a.tabs.add(new MainActivity.DocumentTab(null,false));a.updateTabsUi();
   check(a.tabButtons.get(0).description.equals("Switch to "+full),"full tab action name");check(a.tabButtons.get(0).selected,"active tab selected");check(!a.tabButtons.get(1).selected,"inactive unselected");check(a.tabButtons.get(1).description.equals("Switch to Untitled"),"null name fallback");check(a.tabButtons.get(0).text.startsWith("●  ") && a.tabButtons.get(0).text.contains("…"),"visual dirty/truncation preserved");

@@ -63,6 +63,9 @@ public final class AutolinkGolden {
     };
 
     public static void main(String[] args) throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         Path baseline = Paths.get(args.length > 1 ? args[1] : "verification/autolinks/plain-baseline.sha256");
         if (args.length > 0 && args[0].equals("--write-baseline")) {
             List<String> lines = new ArrayList<>();

@@ -5,6 +5,9 @@ public final class NavigationUiCheck {
  static void eq(Object a,Object b,String m){checks++;if(!Objects.equals(a,b))throw new AssertionError(m+": "+a+" != "+b);}
  static void run(String query,String action){MainActivity a=new MainActivity();a.commands();NavigationPicker p=NavigationPicker.latest;p.filter(query);eq(1,p.displayed.rows.size(),"unique command "+query);p.click(0);eq(List.of(action),a.calls,"actual dispatcher "+query);p.click(0);eq(1,a.calls.size(),"no repeat "+query);}
  public static void main(String[] args){
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
   MainActivity a=new MainActivity();a.commands();eq(22,NavigationPicker.latest.displayed.rows.size(),"all commands retained");
   run("export docx","docx");run("undo","undo");run("redo","redo");run("reading bookmarks","bookmarks");run("workspace","files");run("split mode","mode:2:false");run("write mode","mode:0:true");run("read mode","mode:1:false");run("pdf","print");run("open file","open");run("decrease","font:-1");run("increase","font:1");
   a=new MainActivity();a.recents.add(new MainActivity.RecentStore.Item("Draft.md","content://a/first"));a.recents.add(new MainActivity.RecentStore.Item("Draft.md","content://a/second"));a.recent();NavigationPicker p=NavigationPicker.latest;

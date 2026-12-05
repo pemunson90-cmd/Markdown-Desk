@@ -3,6 +3,9 @@ package com.example.markdowndesk.workspace.search;
 public final class UnifiedSearchJumpCheck {
     static void ok(boolean result,String why){if(!result)throw new AssertionError(why);}
     public static void main(String[] ignored){
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         String uri="content://docs/tree/root/document/novel.md";
         String hash="a".repeat(64);
         String text="Start 😀 middle phrase and another phrase";

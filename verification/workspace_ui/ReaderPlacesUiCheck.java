@@ -156,6 +156,9 @@ public final class ReaderPlacesUiCheck {
       "moving to a saved place never modifies content");
  }
  public static void main(String[] args){
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
   try{
    normal();readAndSplit();refusalsAndStaleness();
    System.out.println("Reading places actual UI: "+checks+" checks PASS; exact Activity actions and reader store");

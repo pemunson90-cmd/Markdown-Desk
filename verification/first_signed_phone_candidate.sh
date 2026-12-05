@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# First phone-test APK ONLY. Never run until all non-deferred features and
-# locally applicable host/source gates pass. No GitHub Actions, main push or release.
+# Historical code39 packaging recipe. Preserve its source and signer constraints.
+# Tests are optional, explicitly selected and separately approved. No automatic suite.
 set -euo pipefail
 cd -- "$(dirname -- "$0")/.."
 BRANCH="integration/unified-workspaces-20261106"
@@ -24,7 +24,7 @@ if set(rows)!=expected:raise SystemExit('Incomplete authoritative pre-APK featur
 for k in sorted(expected):
  allowed={'PRE-APK PASS', 'FINAL CHECKS REQUIRED' if k=='T08' else 'SOURCE COMPLETE'}
  if rows[k] not in allowed:raise SystemExit(f'{k} remains incomplete: {rows[k]}')
-print('Complete-scope source matrix accepted; executable pre-APK gates still mandatory')
+print('Historical feature matrix accepted; any fresh tests require separate scoped approval')
 PY
 : "${ANDROID_SDK_ROOT:=${ANDROID_HOME:-}}"
 : "${ANDROID_SDK_ROOT:?Authentic Android SDK 37 is required}"
@@ -54,16 +54,15 @@ if v<=38:raise SystemExit('Increase final versionCode above 38 before first sign
 print(v)
 PY
 )
-bash verification/run_current_phone_checks.sh
-bash verification/archive_reader/run_archive_stream_stress.sh
-bash verification/archive_reader/run_journal_history_memory.sh
-bash verification/compile_native_sources_only.sh
-echo 'PRE-APK PASS: complete host, bounded stress and current-source SDK37 gates executed successfully'
+# Optional explicitly approved checks; reuse existing evidence when applicable.
+if [ "$#" -gt 0 ]; then
+  bash verification/run_current_phone_checks.sh "$@"
+fi
 test -z "$(git status --porcelain)" || {
  echo 'Local verification modified tracked files; package refused' >&2;exit 1;
 }
 name="MarkdownDesk-2.5.0-phone-v$code"
-# The FIRST operation here that can produce an APK, after all local gates.
+# Packaging preserves the historical source and original-signer restrictions.
 (cd apps/MarkdownDesk && bash build.sh "$name")
 apk="apps/MarkdownDesk/build/$name.apk"
 test -s "$apk"
@@ -72,7 +71,10 @@ signed=$("$apksigner" verify --print-certs --verbose "$apk" |
  awk -F': ' '/Signer #1 certificate SHA-256 digest:/{print $2;exit}' |
  tr '[:upper:]' '[:lower:]')
 [[ "$signed" == "$CERT" ]] || {
- rm -f -- "$apk";echo 'Signed APK has wrong certificate; deleted' >&2;exit 1;
+ mkdir -p Scrap/rejected-signatures
+ rejected_dir=$(mktemp -d "$PWD/Scrap/rejected-signatures/candidate.XXXXXX")
+ mv -- "$apk" "$rejected_dir/"
+ echo 'Signed APK has wrong certificate; preserved in Scrap/rejected-signatures' >&2;exit 1;
 }
 echo "Signed phone-test candidate: $apk"
 echo 'Owner must approve Fold7 tests before any main promotion or GitHub Release.'

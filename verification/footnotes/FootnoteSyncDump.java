@@ -35,6 +35,9 @@ public final class FootnoteSyncDump {
     }
 
     public static void main(String[] args) throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         StringBuilder out = new StringBuilder("const CASES=[");
         Pattern script = Pattern.compile("<script>(.*?)</script>", Pattern.DOTALL);
         Pattern block = Pattern.compile("data-source-offset=\"(\\d+)\"");

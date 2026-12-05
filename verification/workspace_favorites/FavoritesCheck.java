@@ -6,6 +6,9 @@ public final class FavoritesCheck {
  static WorkspaceFavoritesStore store(Prefs p){return new WorkspaceFavoritesStore(new Context(p));}static Uri doc(int n){return Uri.parse("content://p/document/"+n);}static Uri tree(){return Uri.parse("content://p/tree/root");}
  static String envelope(String rows){return "{\"version\":1,\"favorites\":["+rows+"]}";}static String row(String uri,String label,String kind)throws Exception{return new JSONObject().put("uri",uri).put("label",label).put("kind",kind).toString();}
  public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
   Prefs p=new Prefs();WorkspaceFavoritesStore s=store(p);check(s.read().isEmpty()&&p.commits==0,"absent compatible empty");
   WorkspaceFavoritesStore.Favorite f=s.pin(doc(1),"First",WorkspaceFavoritesStore.Kind.DOCUMENT);s.pin(tree(),"Folder",WorkspaceFavoritesStore.Kind.TREE);check(f.uri.toString().equals(doc(1).toString())&&f.label.equals("First"),"immutable pin result fields");check(store(p).read().size()==2&&s.read().get(1).kind==WorkspaceFavoritesStore.Kind.TREE,"reopen mixed kind");
   s.pin(doc(1),"Renamed",WorkspaceFavoritesStore.Kind.DOCUMENT);check(s.read().get(0).label.equals("Renamed")&&s.read().get(1).uri.toString().equals(tree().toString()),"repin label in place stable order");

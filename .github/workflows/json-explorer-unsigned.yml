@@ -1,9 +1,13 @@
 name: Markdown Desk JSON Explorer unsigned acceptance
 
 on:
-  # Expensive packaging is deliberate; ordinary checkpoint pushes must not build APKs.
   workflow_dispatch:
-
+    inputs:
+      pat_approved:
+        description: Pat explicitly approved this delivery verification scope
+        type: boolean
+        required: true
+        default: false
 permissions:
   contents: read
 
@@ -52,6 +56,9 @@ jobs:
           sha256sum "$APK"
 
       - name: Host regression checks
+        if: ${{ inputs.pat_approved == true }}
+        env:
+          PAT_TEST_APPROVED: '1'
         shell: bash
         run: |
           set -euo pipefail

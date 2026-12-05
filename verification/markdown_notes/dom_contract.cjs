@@ -1,5 +1,10 @@
 #!/usr/bin/env node
 "use strict";
+// Approval acknowledges actual owner consent for this delivery scope.
+if (process.env.PAT_TEST_APPROVED !== "1") {
+  throw new Error("Actual Pat approval for this delivery scope is required; no tests run.");
+}
+"use strict";
 // Test the EXACT Java-generated WebView functions without depending on jsdom.
 const fs = require("node:fs");
 const vm = require("node:vm");

@@ -71,6 +71,9 @@ public final class HostBaseline {
     }
 
     public static void main(String[] args) throws IOException {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         if (args.length != 1) throw new IllegalArgumentException("Expected generated-data directory");
         Path dir = Path.of(args[0]);
         Files.createDirectories(dir);

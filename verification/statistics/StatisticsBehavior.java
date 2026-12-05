@@ -18,6 +18,9 @@ public final class StatisticsBehavior {
         void drain() { while (!tasks.isEmpty()) tasks.remove().run(); }
     }
     public static void main(String[] args) throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         Queue worker = new Queue(), ui = new Queue();
         List<LatestStatistics.Result> delivered = new ArrayList<>();
         LatestStatistics stats = new LatestStatistics(worker, ui, delivered::add);

@@ -1,3 +1,7 @@
+// Approval acknowledges actual owner consent for this delivery scope.
+if (process.env.PAT_TEST_APPROVED !== "1") {
+  throw new Error("Actual Pat approval for this delivery scope is required; no tests run.");
+}
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
 const html=fs.readFileSync(process.argv[2],'utf8');
 const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);

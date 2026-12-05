@@ -190,6 +190,9 @@ public final class PreviewBehavior {
     }
 
     public static void main(String[] args) throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         debounceAndCopies(); staleBeforeDebounceAndSuppression(); boundedPendingAndDelivery();
         transitions(); acceptanceGuards(); typographyIdentity(); scrollAndShutdown(); fullHtmlParity(); helperLifecycle(); realWorkerConcurrency(); boundedLargePendingMemory();
         System.out.println("Preview production watcher/scheduler + helper: " + checks + " checks PASS");

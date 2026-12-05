@@ -10,6 +10,9 @@ public final class EditorSearchCheck {
         check(e!=null && (source.substring(0,e.start)+e.text+source.substring(e.end)).equals(expected),query+" replacement");
     }
     public static void main(String[] args){
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         edit("xfoo", "(?<=x)foo", "bar", REGEX,1,4,"xbar");
         edit("xfoo!", "(?<=x)(?<word>foo)(?=!)", "${word}-$1", REGEX,1,4,"xfoo-foo!");
         edit("bobcat cat", "cat", "dog",new SearchEngine.Options(true,true,false),3,6,"bobcat dog");
