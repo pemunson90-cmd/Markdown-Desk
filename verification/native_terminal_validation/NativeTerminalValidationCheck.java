@@ -52,6 +52,9 @@ public final class NativeTerminalValidationCheck {
   System.out.println("distinct funded workspace same-store reentry rejected; outer/reuse PASS");
  }
  public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
   if(args.length>0&&args[0].equals("race")){allocationRace();return;}
   if(args.length>0&&args[0].equals("reentry")){distinctWorkspaceReentry();return;}
   if(args.length>0&&args[0].equals("probe")){File root=new File(args[1]);ProtectionStore store=new ProtectionStore(root,new Disk(),64L<<20);ProtectionStore.PinNativeWorkspace w=ProtectionStore.PinNativeWorkspace.reserve(store,new HistoryStorage.Budget(ProtectionStore.PIN_NATIVE_WORKSPACE_BYTES));synchronized(HistoryStorage.monitorFor(root)){try(HistoryStorage.MutationScope m=HistoryStorage.administration(root)){store.validatePinNativeLocked(w,(r,a)->{});}}System.out.println("8MiB snapshot under8MiB heap PASS");return;}

@@ -94,5 +94,8 @@ public final class HistoryPinsCheck {
         byte[] unknown=close.clone();unknown[0]^=1;Files.write(stage,unknown);check(!inspect(f).pins.valid,"unknown stage gets no authority");
         rejects(()->f.capacity.reconcile(),"ordinary authority never promotes pin stage");
     }
-    public static void main(String[] args)throws Exception{discovery();codec();reservation();System.out.println("History pin codec/discovery: "+checks+" checks PASS");}
+    public static void main(String[] args)throws Exception{
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }discovery();codec();reservation();System.out.println("History pin codec/discovery: "+checks+" checks PASS");}
 }

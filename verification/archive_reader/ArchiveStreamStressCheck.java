@@ -69,6 +69,9 @@ public final class ArchiveStreamStressCheck {
         }
     }
     public static void main(String[] ignored)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         long start=System.nanoTime();Checks check=new Checks();
         int parsed=new ArchiveStreamParser(new Input(),check).parse();
         if(parsed!=CHATS||check.conversations!=CHATS||check.messages!=CHATS*PER_CHAT||

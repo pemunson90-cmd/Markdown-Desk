@@ -32,6 +32,9 @@ public final class ProtectionStoreCheck {
  static long disk(File root)throws IOException {try(java.util.stream.Stream<Path> files=Files.list(root.toPath())){return files.mapToLong(p->{try{return Files.size(p);}catch(IOException e){throw new UncheckedIOException(e);}}).sum();}}
  static void rehash(byte[] raw)throws Exception {byte[] hash=java.security.MessageDigest.getInstance("SHA-256").digest(Arrays.copyOf(raw,raw.length-32));System.arraycopy(hash,0,raw,raw.length-32,32);}
  public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
   if(args.length>0&&args[0].equals("completion-seed")){
    File r=new File(args[1]);ProtectionStore s=store(r,new Durable());String doc="d".repeat(4096);
    ProtectionStore.Snapshot a=s.putSnapshot(doc,"uri","title",1,b("old"),"original"),z=s.putSnapshot(doc,"uri","title",1,b("new"),"attempted");s.prepare(a,z,a.hash);return;

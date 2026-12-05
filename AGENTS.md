@@ -1,3 +1,8 @@
+## Owner directive: delivery-only testing (2026-12-04)
+
+Pat: "I do not want random tests and I must approve any testing before it begins".
+Production, content, tweaks, fixes, edits, commits, pushes, merges and branch organization require no tests. Only a real requested deliverable can justify the smallest effective verification scope, with actual Pat approval before execution. A commit, checkpoint or PR is not a deliverable. Approval flags acknowledge existing consent; they never grant consent. Unchanged features and dormant work are excluded. Reuse applicable evidence, fix actual defects rather than stale assertions, and archive obsolete or redundant tests without deleting history. No automatic test execution or permanent regression-test requirement. Production continues while approval is pending. This directive controls conflicting older instructions, including delegated work, release recipes and CI; preserve signing, security and product capabilities.
+
 # Markdown Desk — standing Codex engineering contract
 
 ## Mandatory testing stop rule — all agents (owner directive, 2026-11-07)
@@ -6,7 +11,7 @@
 
 **Every test must answer a specific unresolved question whose answer could change the next engineering or delivery decision.** “Being thorough,” reassurance, and increasing test counts are not sufficient reasons to run more checks.
 
-- Start with `python3 verification/select_checks.py --base <last-verified-commit>` and [the selection procedure](docs/TEST_SELECTION.md). An unmapped change requires an explicit verification decision; it is never an automatic pass.
+- For an approved delivery only, the optional selector can suggest candidates. It never authorizes execution.
 - Define the smallest relevant verification set and its stopping condition for the actual change. Use maintained tests and existing evidence; do not create a new audit campaign by default.
 - Once the relevant checks and applicable required gates pass, **stop testing and proceed to delivery or the next authorized task**. Do not make the owner enforce this stopping point.
 - Reopen verification only for changed code or dependencies that affect the evidence, a failure, or a concrete new concern. Identify the question and run the affected checks; do not automatically restart every legacy suite.
@@ -69,9 +74,9 @@ If blocked by an external dependency, material product decision, unavailable pri
 ## Continuous implementation loop
 1. Resolve the **current** checked-out branch/PR/issue and current status; consult `docs/handoffs/LIVE_WORK_LEDGER.md` before planning. Inspect modified files, not the full project from scratch every turn.
 2. Pick the next unblocked part of the owner-authorized task. Define its smallest relevant verification set, stopping condition, and file ownership.
-3. Implement with explicit non-destructive migration and backward-compatibility requirements. Add behavioral tests before or with code; prefer meaningful functional tests over static source-string assertions.
-4. Run the *smallest relevant* local tests early; run broader host/build/regression suites at integration gates. Benchmark on matched fixtures when performance is affected. State exactly what ran, failed or was unavailable.
-5. Have an independent critical review where it improves correctness; fix defects, re-test and inspect final diff. Merge only when applicable code-review and safety gates pass.
+3. Implement with explicit non-destructive migration and backward-compatibility requirements. Preserve current product behavior; create persistent tests only when their continuing value is justified, with owner approval before any execution.
+4. At a real requested deliverable, agree the smallest effective test scope with Pat before execution. Routine implementation, checkpoints and integration require no tests. State evidence and limitations accurately.
+5. Have an independent critical review where it improves correctness; fix defects and inspect the final diff. Any test execution requires delivery-specific owner approval. Preserve applicable source review and signing/security requirements.
 6. Commit in coherent units; use one PR per meaningful integrated change. Merge only within the authorized scope. Continue the assigned work; stop when it is complete.
 7. Maintain a reproducible checkpoint before long context compaction, task transition or interruption. If unable to proceed anywhere, give a concise factual blocker report and the next exact action.
 

@@ -113,5 +113,8 @@ public final class OperationQuiescenceCheck {
     }
     static Object gateLock(HistoryOperations operations){try{java.lang.reflect.Field lock=HistoryOperations.class.getDeclaredField("gateLock");lock.setAccessible(true);return lock.get(operations);}catch(ReflectiveOperationException failure){throw new AssertionError(failure);}}
     static void await(CountDownLatch latch){try{if(!latch.await(5,TimeUnit.SECONDS))throw new AssertionError("latch timeout");}catch(InterruptedException failure){throw new AssertionError(failure);}}
-    public static void main(String[] args)throws Exception{readersAndCallbacks();countedOpeningAndWrite();callbackAndOuterLock();epochs();inFlightAndCloseFailures();metadataEpilogueAndAuditDrain();wholeTransfer();schedulerCallDrains();System.out.println("Operation quiescence: "+checks+" checks PASS");}
+    public static void main(String[] args)throws Exception{
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }readersAndCallbacks();countedOpeningAndWrite();callbackAndOuterLock();epochs();inFlightAndCloseFailures();metadataEpilogueAndAuditDrain();wholeTransfer();schedulerCallDrains();System.out.println("Operation quiescence: "+checks+" checks PASS");}
 }

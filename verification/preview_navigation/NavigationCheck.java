@@ -10,7 +10,10 @@ public final class NavigationCheck {
     static void run(String name,Runnable task){if(scrollHazard&&!name.startsWith("native "))return;boolean print=name.startsWith("print ")||name.startsWith("successful ready print")||name.startsWith("unavailable print");if(print!=printOnly)return;if(baseline&&(name.startsWith("readiness requires")||name.startsWith("held old probe")||name.startsWith("global physical")||name.startsWith("coalesced current")||name.startsWith("probe delivery")||name.startsWith("duplicate current completion never")||name.startsWith("old same-page JS")))return;cases++;System.out.println("CASE "+name);task.run();}
     static String plain(String html){return html.replaceFirst(" data-md-preview=\"-?[0-9]+\"", "");}
     static MainActivity ready(){MainActivity a=new MainActivity();a.renderPreview();a.deliverRender();a.preview.commit(0);a.new AnonymousClass2().onPageFinished(a.preview,a.preview.loads.get(0).url);a.main.advance(160);return a;}
-    public static void main(String[] args){printOnly=Arrays.asList(args).contains("--print-hazards");baseline=Arrays.asList(args).contains("--baseline");scrollHazard=Arrays.asList(args).contains("--scroll-state-hazard");
+    public static void main(String[] args){
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }printOnly=Arrays.asList(args).contains("--print-hazards");baseline=Arrays.asList(args).contains("--baseline");scrollHazard=Arrays.asList(args).contains("--scroll-state-hazard");
         run("native scroll from unacknowledged DOM preserves new tab state",()->{
             MainActivity a=ready();a.tabs.get(1).previewScrollY=91;a.activeTab=1;a.previewRestoreY=91;a.previewReady=false;a.editor.text="B pending";a.renderPreview();
             a.scrollEvent(7);eq(91,a.tabs.get(1).previewScrollY,"old DOM native scroll cannot overwrite pending tab scroll");eq(0,a.sessions,"unacknowledged scroll cannot schedule persisted session");

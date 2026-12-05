@@ -6,6 +6,9 @@ public final class ArchiveSearchSpecTest {
         catch(IllegalArgumentException expected){}
     }
     public static void main(String[] args){
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         ArchiveSearchSpec all=new ArchiveSearchSpec(" \\? ","","","");
         if(!all.term.equals("\\?")||all.filtersMessagesOnly())throw new AssertionError("Plain phrase");
         ArchiveSearchSpec filtered=new ArchiveSearchSpec("conversation","assistant","2026-01-01","2026-11-06");

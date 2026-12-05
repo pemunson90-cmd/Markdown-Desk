@@ -9,6 +9,9 @@ import java.util.List;
 public final class ArchiveAnnotationSearchPagingTest {
     static void assertOk(boolean pass,String message){if(!pass)throw new AssertionError(message);}
     public static void main(String[] ignored)throws Exception{
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         File dir=Files.createTempDirectory("md-annotation-search-test").toFile();
         try {
             File path=new File(dir,"notes.journal");ArchiveJournal storage=new ArchiveJournal(path);

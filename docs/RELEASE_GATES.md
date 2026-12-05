@@ -1,3 +1,7 @@
+## Current execution rule, 2026-12-04
+
+Every test below requires actual Pat approval for a real deliverable and a named minimal scope. Reuse existing evidence. Historical aggregate recipes are archived; active wrappers require explicit approved check IDs. Ordinary builds, source recovery and signing are separate from test execution. Production does not wait for test consent. Preserve original signer, source identity and user data.
+
 # Build, test, and release gates
 
 ## Owner Android support window (2026-11-06)

@@ -255,6 +255,9 @@ public final class OperationDataCheck {
         check(Files.exists(stage)&&inspect(f).latest.generation==0,"policy-stage refusal precedes promotion");
     }
     public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         if(args.length==0||args[0].equals("unknown"))unknownNamespace();
         if(args.length==0||args[0].equals("prepare"))preparation();
         if(args.length==0||args[0].equals("domain"))domainRouting();

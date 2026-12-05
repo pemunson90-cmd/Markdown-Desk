@@ -30,5 +30,8 @@ public final class OperationTerminalCheck {
         HistoryPinRecord next=record(f);java.nio.file.Files.write(f.parent.resolve("history_control/"+next.name()),HistoryPinRecord.encode(next));
         rejects(pins::reconcile,"active BEGIN must not bypass old CLOSED audit drain");reader.close();
     }
-    public static void main(String[] args)throws Exception{capabilityRequired();retry();mixedAuditCannotBypass();System.out.println("Operation terminal: "+checks+" checks PASS");}
+    public static void main(String[] args)throws Exception{
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }capabilityRequired();retry();mixedAuditCannotBypass();System.out.println("Operation terminal: "+checks+" checks PASS");}
 }

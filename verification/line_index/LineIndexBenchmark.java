@@ -53,6 +53,9 @@ public final class LineIndexBenchmark {
                 samples[0], samples[1], samples[2], samples[3], samples[4], sorted[2], maxUsedHeap / 1048576.0);
     }
     public static void main(String[] args) throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         System.out.println("path,words,chars,position,insert_char_reads,delete_char_reads,sample1_ms_per_edit,sample2_ms_per_edit,sample3_ms_per_edit,sample4_ms_per_edit,sample5_ms_per_edit,median_ms_per_edit,max_post_operation_used_heap_MiB");
         for (int words : new int[]{10000, 100000, 500000}) {
             String text = fixture(words);

@@ -10,6 +10,9 @@ public final class ArchiveTranscriptIntegrityCheck {
         catch(IOException expected){}
     }
     public static void main(String[] ignored)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         ArchiveTranscriptIntegrity.message(0,0,1);
         ArchiveTranscriptIntegrity.message(100000,100000,0);
         ArchiveTranscriptIntegrity.part(0,0);

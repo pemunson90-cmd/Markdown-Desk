@@ -10,6 +10,9 @@ public final class OperationRestartProbe {
         if(actual.equals(wanted)){System.out.println("BOUNDARY "+actual);System.out.flush();while(System.in.read()!=-1){}throw new IOException("Kill parent disconnected");}
     }
     public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         String mode=args[0];Path parent=Paths.get(args[1]);Files.createDirectories(parent);HistoryPinsCheck.Disk disk=new HistoryPinsCheck.Disk();
         ProtectionStore store=new ProtectionStore(parent.resolve("store").toFile(),disk,64L*1024*1024);
         HistoryCatalog catalog=new HistoryCatalog(parent.resolve("catalog").toFile(),store,disk);HistoryIdentity identity=new HistoryIdentity(parent.resolve("identity").toFile(),disk);HistoryIndex index=new HistoryIndex(store,catalog,identity,parent.resolve("index").toFile(),disk);

@@ -1,3 +1,8 @@
+## Owner directive: delivery-only testing (2026-12-04)
+
+Pat: "I do not want random tests and I must approve any testing before it begins".
+Production, content, tweaks, fixes, edits, commits, pushes, merges and branch organization require no tests. Only a real requested deliverable can justify the smallest effective verification scope, with actual Pat approval before execution. A commit, checkpoint or PR is not a deliverable. Approval flags acknowledge existing consent; they never grant consent. Unchanged features and dormant work are excluded. Reuse applicable evidence, fix actual defects rather than stale assertions, and archive obsolete or redundant tests without deleting history. No automatic test execution or permanent regression-test requirement. Production continues while approval is pending. This directive controls conflicting older instructions, including delegated work, release recipes and CI; preserve signing, security and product capabilities.
+
 # Required agent guidance
 
 Read [AGENTS.md](AGENTS.md) before starting work. It is the shared contract for Claude and all other agents; delegated agents must receive its testing stop rule.

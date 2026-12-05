@@ -29,6 +29,9 @@ public final class CompletionReservationCheck {
   void failMove()throws Exception{durability.failure="move";fails(()->store.complete(transaction),"move failure accepted");durability.failure="";}
  }
  public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
   test("failed completion consumes exactly its byte and slot reservation",()->{
    Fixture f=new Fixture();f.failMove();check(f.stage().isFile(),"completion must retain deterministic transaction-bound stage");
    ProtectionStore.Inventory inventory=f.store.inspect();check(inventory.actualBytes==f.charged,"stage byte charge differs from reservation");

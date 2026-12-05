@@ -66,6 +66,9 @@ public final class HistoryControlCodecCheck {
         f.unchanged(()->{HistoryControlStore.Inspection i=f.inspect();check(i.state==HistoryControlStore.State.BLOCKED,message);check(!i.diagnostics.isEmpty(),"blocked diagnostic absent");});
     }
     public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         test("golden envelope and separate bootstrap quota",()->{
             byte[] bytes=registration();check(Arrays.equals(bytes,rawRegistration(new int[]{1,2,3,4},names(),0,BOOTSTRAP,QUOTA,20)),"exact registration wire bytes");
             HistoryControlStore.Registration r=(HistoryControlStore.Registration)HistoryControlStore.decode(bytes);

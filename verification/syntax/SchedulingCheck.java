@@ -2,6 +2,9 @@ package com.example.markdowndesk;
 
 public final class SchedulingCheck {
  public static void main(String[] args)throws Exception{
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
   SchedulingHarness h=new SchedulingHarness();h.editor.text=new SyntaxCheck.Text("# first\nplain\n");h.scheduleHighlight();
   SyntaxCheck.check(h.main.queued.size()==1&&h.main.delay==90,"initial90ms request");h.main.flush();
   SyntaxCheck.Text expected=new SyntaxCheck.Text(h.editor.text.text.toString());BaselineSyntaxHighlighter.apply(expected,false);SyntaxCheck.equal(h.editor.text,expected);

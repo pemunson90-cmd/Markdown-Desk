@@ -36,6 +36,9 @@ public final class LineIndexCheck {
         verify(editor, text.toString());
     }
     public static void main(String[] args) {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         LineIndexHarness editor = new LineIndexHarness();
         verify(editor, "ctor\nvalue\n");
         String large = "alpha beta\n".repeat(20000);

@@ -6,6 +6,9 @@ import java.util.Arrays;
 public final class ArchiveHighlightScriptTest {
     static void check(boolean v,String message){if(!v)throw new AssertionError(message);}
     public static void main(String[] args){
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         ArchiveJournal.Annotation a=new ArchiveJournal.Annotation();
         a.id="id\"</script>💜";a.messageId="message-7";a.quote="The 💜 phrase\nacross lines";
         a.prefix="a\"<script>";a.suffix="\r\n";

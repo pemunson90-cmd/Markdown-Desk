@@ -7,6 +7,9 @@ public final class SaveLifecycleCheck {
     static int cases,assertions,failures;
     static final String ORIGINAL="content://fixture/original",DESTINATION="content://fixture/save-as",OTHER="content://fixture/other";
     public static void main(String[] args)throws Exception{
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         boolean safety=Arrays.asList(args).contains("--safety");
         run("PREVIEW capture retains pending scroll and accepts acknowledged scroll",()->previewCapture());
         run("HISTORY changed active Save As invalidates old dialog",()->historySaveAsInvalidation());

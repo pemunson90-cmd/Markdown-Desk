@@ -26,6 +26,9 @@ public final class RestartProbe {
     }
     static void require(boolean value,String message){if(!value)throw new AssertionError(message);}
     public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         Path root=Paths.get(args[1]); Path source=root.resolve("provider.md"); Disk disk=new Disk();
         ProtectionStore store=new ProtectionStore(root.resolve("protection").toFile(),disk,64L*1024*1024);
         if("save".equals(args[0])) {

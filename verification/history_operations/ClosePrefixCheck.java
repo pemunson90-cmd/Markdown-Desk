@@ -79,5 +79,8 @@ public final class ClosePrefixCheck {
             check(!HistoryPins.pruneBlocked(f.store.storageRoot(),after),"historical closed sources need no dereference during recovery");
         }
     }
-    public static void main(String[] args)throws Exception{prefixes();failures();finalBoundaries();invalidAndCredit();System.out.println("Close prefix: "+checks+" checks PASS");}
+    public static void main(String[] args)throws Exception{
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }prefixes();failures();finalBoundaries();invalidAndCredit();System.out.println("Close prefix: "+checks+" checks PASS");}
 }

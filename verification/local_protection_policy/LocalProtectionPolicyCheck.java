@@ -93,5 +93,8 @@ public final class LocalProtectionPolicyCheck {
         LocalProtectionStatusCheck.Fixture fatal=new LocalProtectionStatusCheck.Fixture();LocalProtectionStatus valid=status(fatal);AssertionError original=new AssertionError("fatal");fatal.disk.callback=()->{throw original;};
         try{update(fatal,valid,128L<<20,20,false);throw new AssertionError("fatal swallowed");}catch(AssertionError actual){check(actual==original,"fatal Error identity propagates");}
     }
-    public static void main(String[] args)throws Exception{defaultsAndChanges();expectedEvidence();lowerAndFailure();callbackCoherence();System.out.println("Local protection policy: "+checks+" checks PASS");}
+    public static void main(String[] args)throws Exception{
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }defaultsAndChanges();expectedEvidence();lowerAndFailure();callbackCoherence();System.out.println("Local protection policy: "+checks+" checks PASS");}
 }

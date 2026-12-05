@@ -144,5 +144,8 @@ public final class NativeTerminalWorkspaceCheck {
    f.locked(()->{NativeTerminalWorkspace.Proof p=w.captureLocked();p.close();no(p::recheckLocked,"closed proof");});cleared(w);
   }
  }
- public static void main(String[] args)throws Exception {admission();changes();rolesAndReservations();keyEquality();leases();System.out.println("Native terminal workspace: "+checks+" checks PASS; bounded current-member evidence only, no Pins integration/whole-heap proof");}
+ public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }admission();changes();rolesAndReservations();keyEquality();leases();System.out.println("Native terminal workspace: "+checks+" checks PASS; bounded current-member evidence only, no Pins integration/whole-heap proof");}
 }

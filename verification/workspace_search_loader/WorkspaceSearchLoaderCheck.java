@@ -55,5 +55,8 @@ final class WorkspaceSearchLoaderCheck {
   check((field(null,"owner")==null)==closed,"CLOSED versus UNCERTAIN physical admission");
   if(!closed){check(field(t,"attempt")!=null,"minted uncertain Attempt retained");check(start(new App(new WorkspaceSearchCheck.Provider()),new AtomicReference<>())==null,"new screen cannot reset uncertainty");}
  }
- public static void main(String[]args)throws Exception{Looper.getMainLooper();try{if(args.length==0)normal();else{if(args[0].contains("reject-delivery"))Handler.reject=true;isolated(args[0]);}System.out.println("PASS search loader "+checks+" checks "+Arrays.toString(args));}finally{pool().shutdownNow();pool().awaitTermination(5,TimeUnit.SECONDS);Field f=WorkspaceDirectoryLoader.class.getDeclaredField("worker");f.setAccessible(true);((ExecutorService)f.get(null)).shutdownNow();}}
+ public static void main(String[]args)throws Exception{
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }Looper.getMainLooper();try{if(args.length==0)normal();else{if(args[0].contains("reject-delivery"))Handler.reject=true;isolated(args[0]);}System.out.println("PASS search loader "+checks+" checks "+Arrays.toString(args));}finally{pool().shutdownNow();pool().awaitTermination(5,TimeUnit.SECONDS);Field f=WorkspaceDirectoryLoader.class.getDeclaredField("worker");f.setAccessible(true);((ExecutorService)f.get(null)).shutdownNow();}}
 }

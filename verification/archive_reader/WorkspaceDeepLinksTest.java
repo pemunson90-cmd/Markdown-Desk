@@ -5,6 +5,9 @@ public final class WorkspaceDeepLinksTest {
         if(actual!=expected)throw new AssertionError("Unexpected archive link decision: "+value);
     }
     public static void main(String[] args){
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         String[] good={
             "markdowndesk://archive/v1/a/chat/m",
             "markdowndesk://archive/v1/a/chat%2Fsuffix/msg-123?link=annotation-1",

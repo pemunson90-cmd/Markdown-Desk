@@ -2,6 +2,9 @@ package com.example.markdowndesk;
 public final class ReaderUiCheck {
  static int checks;static void yes(boolean v,String why){checks++;if(!v)throw new AssertionError(why);}static void eq(float a,float b,String why){yes(Math.abs(a-b)<.00001f,why);}
  public static void main(String[] args){
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
   ReaderUiHarness h=new ReaderUiHarness();ReaderUiHarness.AppearanceUi ui=h.setup();Object dialog=ui.dialog;ReaderTypography original=h.readerTypography;
   yes(ui.buttons.size()==12,"all actual controls constructed");yes(ui.readerFamilyButtons[0].selected,"default serif selected");yes(ui.readerLabels[0].text.contains("1.72"),"exact default line spacing visible");
   ui.readerFamilyButtons[1].tap();yes(h.readerTypography.family==ReaderTypography.Family.SANS&&ui.readerFamilyButtons[1].selected&&!ui.readerFamilyButtons[0].selected,"family button updates immutable selection");yes(original.family==ReaderTypography.Family.SERIF,"previous immutable style unchanged");

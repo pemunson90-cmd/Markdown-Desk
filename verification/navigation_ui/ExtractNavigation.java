@@ -5,6 +5,9 @@ import java.nio.file.*;
 import java.util.*;
 public final class ExtractNavigation {
  public static void main(String[] args)throws Exception{
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
   String source=Files.readString(Path.of(args[0]));
   Set<String> wanted=new LinkedHashSet<>(List.of("navigationPicker","showNavigationPicker","dismissNavigationPicker","showRecents","lambda$showRecents$50","showCommandPalette","lambda$showCommandPalette$59","showOutline","onStop","onConfigurationChanged"));
   Map<String,String> found=new LinkedHashMap<>();JavaCompiler compiler=ToolProvider.getSystemJavaCompiler();

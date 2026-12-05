@@ -5,6 +5,9 @@ public final class PrintRenderCheck {
     static Object field(String n)throws Exception{Field f=DocumentPrint.class.getDeclaredField(n);f.setAccessible(true);return f.get(null);}
     static MainActivity activity(){MainActivity a=new MainActivity();a.service=new PrintManager();return a;}
     public static void main(String[] args)throws Exception{
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         ExecutorService worker=(ExecutorService)field("worker");Handler main=(Handler)field("main");
         try{
             for(boolean destroy:new boolean[]{false,true}){

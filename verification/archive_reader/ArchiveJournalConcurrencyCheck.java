@@ -20,6 +20,9 @@ public final class ArchiveJournalConcurrencyCheck {
         return n;
     }
     public static void main(String[] args) throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         Path dir = Files.createTempDirectory("md-archive-journal-concurrent-");
         File path = dir.resolve("annotations.journal").toFile();
         try {

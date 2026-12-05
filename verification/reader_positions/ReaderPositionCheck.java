@@ -136,5 +136,8 @@ public class ReaderPositionCheck {
    yes(mode.equals("bookmark-with-location")?reopened!=null&&reopened.location!=null&&reopened.bookmarks.isEmpty():reopened==null,"successful removal retry remains removed on reopen: "+mode);
   }
  }
- public static void main(String[]args)throws Exception{anchors();moreAnchors();terminalCancellation();stores();moreStoreEdges();asciiEscapeRegression();removalRetryDurability();System.out.println("Reader positions: "+checks+" checks PASS");}
+ public static void main(String[]args)throws Exception{
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }anchors();moreAnchors();terminalCancellation();stores();moreStoreEdges();asciiEscapeRegression();removalRetryDurability();System.out.println("Reader positions: "+checks+" checks PASS");}
 }

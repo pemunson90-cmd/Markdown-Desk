@@ -9,6 +9,9 @@ public final class ArchiveTextCodecTest {
         catch (IllegalArgumentException expected) {}
     }
     public static void main(String[] args) {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         eq("abc", ArchiveTextCodec.reconstruct("abc",0,"ignored"), "pre-v2 text");
         eq("xyz", ArchiveTextCodec.reconstruct("",0,"xyz"), "new part no overlap");
         eq("second", ArchiveTextCodec.reconstruct("",2,"💜second"), "single supplementary code point");

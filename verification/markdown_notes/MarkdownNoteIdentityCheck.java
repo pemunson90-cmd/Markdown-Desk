@@ -7,6 +7,9 @@ public final class MarkdownNoteIdentityCheck {
     static void reject(Runnable r){try{r.run();throw new AssertionError("unsafe source accepted");}
         catch(IllegalArgumentException expected){}}
     public static void main(String[] args) {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         String uri="content://com.android.providers.media.documents/document/primary%3Anotes.md";
         ArchiveJournal.Annotation a=MarkdownNoteIdentity.create(uri,"Notes","highlight",
                 "quoted phrase","before "," after",7,20,"Label","My note","tag");

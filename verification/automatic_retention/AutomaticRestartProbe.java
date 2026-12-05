@@ -8,6 +8,9 @@ public final class AutomaticRestartProbe {
   if(actual.equals(wanted)){System.out.println("BOUNDARY "+actual);System.out.flush();while(System.in.read()!=-1){}throw new IOException("parent disconnected");}
  }
  public static void main(String[] args)throws Exception{
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
   String mode=args[0];Path root=Path.of(args[1]);ExecutorCheck.Bundle f=new ExecutorCheck.Bundle(root);
   if(mode.equals("init")){
    for(int i=0;i<7;i++){ProtectionStore.Transaction t=f.group(3,true);if(i==0)f.catalog.name(t.original.id,"protected name");}

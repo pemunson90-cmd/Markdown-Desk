@@ -1,16 +1,13 @@
 name: Markdown Desk unsigned rescue build proof
 
 on:
-  push:
-    branches:
-      - 'rescue/md-unsigned-build-proof-*'
-      - 'fix/downloads-recents-v229-*'
-    paths:
-      - 'apps/MarkdownDesk/**'
-      - 'shared/**'
-      - 'verification/**'
-      - '.github/workflows/unsigned-rescue-proof.yml'
-
+  workflow_dispatch:
+    inputs:
+      pat_approved:
+        description: Pat explicitly approved this delivery verification scope
+        type: boolean
+        required: true
+        default: false
 concurrency:
   group: markdown-desk-rescue-${{ github.ref }}
   cancel-in-progress: true
@@ -76,6 +73,7 @@ jobs:
           retention-days: 7
 
       - name: Provide host fixture discovery tool
+        if: ${{ inputs.pat_approved == true }}
         shell: bash
         run: |
           set -euo pipefail
@@ -84,10 +82,14 @@ jobs:
           rg --version
 
       - name: Provision pinned host test dependencies
+        if: ${{ inputs.pat_approved == true }}
         shell: bash
         run: bash verification/setup_host_deps.sh
 
       - name: Verify changed Favorites and Bookmarks journeys
+        if: ${{ inputs.pat_approved == true }}
+        env:
+          PAT_TEST_APPROVED: '1'
         shell: bash
         run: |
           set -euo pipefail

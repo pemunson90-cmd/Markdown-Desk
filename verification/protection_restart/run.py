@@ -2,6 +2,11 @@
 
 Host process interruption only: not Android app-UID durability or sudden power loss.
 """
+# Approval acknowledges actual owner consent for this specific delivery scope.
+import os as _test_approval_os
+if _test_approval_os.environ.get("PAT_TEST_APPROVED") != "1":
+    raise SystemExit("Actual Pat approval for this delivery scope is required; no tests run.")
+
 import os
 from pathlib import Path
 import selectors
