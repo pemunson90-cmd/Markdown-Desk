@@ -186,5 +186,8 @@ public final class ExecutorCheck {
     }
     static void largeIntent()throws Exception {Bundle f=new Bundle();f.prepare(3,false);for(int i=0;i<30;i++)f.selection.add(f.catalog.name(f.old.original.id,"selected "+i).id);f.preview();check(f.intent.serializedBytes>16384&&f.intent.serializedBytes<=65536,"executor uses bounded intent allowance above policy cap");Map<String,String> before=f.capture();f.execute();survivors(f,before);}
     static void memory()throws Exception {Bundle f=new Bundle();f.prepare(ProtectionStore.MAX_DOCUMENT_BYTES,true);byte[] pressure=new byte[32*1024*1024];Map<String,String> before=f.capture();f.execute();survivors(f,before);check(pressure[pressure.length-1]==0,"32MiB live pressure survives near-limit pairs");}
-    public static void main(String[] args)throws Exception{if(args.length>0){memory();System.out.println("Journaled executor memory: "+checks+" checks PASS");return;}foreignBootstrap();selected();rejectedAdmission();publicationFaults();retirement();callbacks();retainedStagesAndAudits();byteAllowanceAndSelection();interruptedAccounting();largeIntent();System.out.println("Journaled executor: "+checks+" checks PASS");}
+    public static void main(String[] args)throws Exception{
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }if(args.length>0){memory();System.out.println("Journaled executor memory: "+checks+" checks PASS");return;}foreignBootstrap();selected();rejectedAdmission();publicationFaults();retirement();callbacks();retainedStagesAndAudits();byteAllowanceAndSelection();interruptedAccounting();largeIntent();System.out.println("Journaled executor: "+checks+" checks PASS");}
 }

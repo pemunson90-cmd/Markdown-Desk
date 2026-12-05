@@ -14,6 +14,9 @@ public final class JsonInspectorNoteIdentityCheck {
         catch(IllegalArgumentException expected){}
     }
     public static void main(String[] args){
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         List<JsonPathCodec.Step> path=Arrays.asList(
                 JsonPathCodec.Step.field("conversation"),
                 JsonPathCodec.Step.field("a\"b\\c\n\r\t"),

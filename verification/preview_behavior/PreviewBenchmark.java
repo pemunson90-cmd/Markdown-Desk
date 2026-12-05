@@ -14,6 +14,9 @@ public final class PreviewBenchmark {
         return text.toString();
     }
     public static void main(String[] args) throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         System.out.println("phase,words,bytes,sha256,render1_ms,render2_ms,render3_ms,burst_requests,queued_worker_tasks,queued_main_deliveries,burst_capture_ms,drain_ms,post_operation_used_MiB");
         for (int words : new int[]{10000,100000,500000}) {
             String text = fixture(words); byte[] bytes = text.getBytes(StandardCharsets.UTF_8);

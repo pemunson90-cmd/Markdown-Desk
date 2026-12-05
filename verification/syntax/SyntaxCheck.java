@@ -82,5 +82,8 @@ public final class SyntaxCheck {
   for(String token:new String[]{"<!--", "```", "~~~"}){String original=token.substring(0,1)+"X"+token.substring(1)+"\nbody\n-->\n";a=new Text(original);b=new Text(original);e.reset();e.apply(a,false);BaselineSyntaxHighlighter.apply(b,false);edit(e,a,b,1,1,"",false,false);edit(e,a,b,0,token.length(),"",true,false);}
   System.out.println("Syntax production adapter PASS: "+checks+" checks; host Editable model, not Android IME acceptance");
  }
- public static void main(String[] args)throws Exception{foreignPrecedence();regular();}
+ public static void main(String[] args)throws Exception{
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }foreignPrecedence();regular();}
 }

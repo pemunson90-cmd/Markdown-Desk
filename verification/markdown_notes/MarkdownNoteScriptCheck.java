@@ -4,6 +4,9 @@ import java.util.Arrays;
 public final class MarkdownNoteScriptCheck {
     static void check(boolean b,String why){if(!b)throw new AssertionError(why);}
     public static void main(String[] args) {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         String capture=MarkdownNoteScript.capture(),boot=MarkdownNoteScript.boot();
         check(capture.contains("all.slice(start,end)!==quote"),"capture refuses unverifiable source");
         check(capture.contains("root.contains(r.commonAncestorContainer)"),"selection is inside reader");

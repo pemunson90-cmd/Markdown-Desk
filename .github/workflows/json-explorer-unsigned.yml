@@ -17,7 +17,6 @@ concurrency:
 
 jobs:
   build:
-    if: ${{ inputs.pat_approved == true }}
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
@@ -57,6 +56,9 @@ jobs:
           sha256sum "$APK"
 
       - name: Host regression checks
+        if: ${{ inputs.pat_approved == true }}
+        env:
+          PAT_TEST_APPROVED: '1'
         shell: bash
         run: |
           set -euo pipefail

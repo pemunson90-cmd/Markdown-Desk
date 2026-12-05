@@ -3,6 +3,9 @@ package com.example.markdowndesk.workspace.archive;
 public final class ArchiveSelectionScriptCheck {
     static void require(boolean condition,String message){if(!condition)throw new AssertionError(message);}
     public static void main(String[] args){
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         String script=ArchiveSelectionScript.capture();
         require(script.contains("range.startContainer.nodeType!==3"),"selection must start at a real text node");
         require(script.contains("content.contains(startNode)"),"selection must belong to message body");

@@ -11,6 +11,9 @@ public final class ArchiveJournalHistoryCheck {
         a.type="note";a.note=text;a.createdAt=100;a.updatedAt=100;return a;
     }
     public static void main(String[] ignored)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         Path directory=Files.createTempDirectory("md-history-");File file=directory.resolve("notes.ajn2").toFile();
         try {
             ArchiveJournal journal=new ArchiveJournal(file);

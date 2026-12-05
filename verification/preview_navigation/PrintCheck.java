@@ -33,6 +33,9 @@ public final class PrintCheck {
         return html.substring(0,paper)+html.substring(end);
     }
     public static void main(String[] args)throws Exception{
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         worker=(ExecutorService)field("worker");delivery=(Handler)field("main");
         try {
         run("captured source/title, isolated DOM, unchanged modes",()->{

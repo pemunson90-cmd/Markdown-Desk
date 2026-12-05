@@ -42,6 +42,9 @@ public final class HistoryDiffCheck {
         ProtectionStore.Snapshot put(String s) throws IOException { return put(utf8(s)); }
     }
     public static void main(String[] args) throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         if (args.length > 0) { memory(); return; }
         exactHunks(); encodingFidelity(); repeatedLinesAndOracle(); sizeBoundary();
         logicalLineBoundary(); outputBoundary(); workLimit(); invalidUtf8(); staleSource(); changedValidMetadata();

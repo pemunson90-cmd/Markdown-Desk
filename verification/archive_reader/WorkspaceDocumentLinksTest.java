@@ -6,6 +6,9 @@ import java.nio.charset.StandardCharsets;
 public final class WorkspaceDocumentLinksTest {
     static void ok(boolean b,String reason){if(!b)throw new AssertionError(reason);}
     public static void main(String[] args) {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         String target="content://com.android.externalstorage.documents/document/primary%3AResearch%2Fmy%20notes.md";
         String encoded=URLEncoder.encode(target,StandardCharsets.UTF_8).replace("+","%20");
         String link="markdowndesk://document/v1/"+encoded;

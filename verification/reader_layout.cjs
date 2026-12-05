@@ -1,3 +1,7 @@
+// Approval acknowledges actual owner consent for this delivery scope.
+if (process.env.PAT_TEST_APPROVED !== "1") {
+  throw new Error("Actual Pat approval for this delivery scope is required; no tests run.");
+}
 // Host Chromium proxy coverage, not Android WebView or physical Fold validation.
 const {chromium}=require('playwright');
 const fs=require('fs'); const path=require('path');

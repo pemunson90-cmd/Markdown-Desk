@@ -6,6 +6,9 @@ import java.util.List;
 public final class ArchiveWorkspaceFeaturesTest {
     static void check(boolean pass,String name){if(!pass)throw new AssertionError(name);}
     public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         File temp=Files.createTempFile("markdown-research-", ".journal").toFile();
         try {
             ArchiveJournal journal=new ArchiveJournal(temp);

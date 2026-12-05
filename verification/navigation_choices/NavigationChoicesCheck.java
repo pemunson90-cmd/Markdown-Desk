@@ -14,6 +14,9 @@ public final class NavigationChoicesCheck {
     static int id(Object r)throws Exception{return (int)row.getDeclaredField("id").get(r);}
     static void eq(Object a,Object b,String why){checks++;if(!Objects.equals(a,b))throw new AssertionError(why+": expected "+a+", got "+b);}
     public static void main(String[] args)throws Exception{
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         try{model=Class.forName("com.example.markdowndesk.NavigationChoices");row=Class.forName(model.getName()+"$Row");snapshot=Class.forName(model.getName()+"$Snapshot");}
         catch(ClassNotFoundException missing){throw new AssertionError("Searchable navigation with stable original identities is not implemented",missing);}
         List<Object> input=new ArrayList<>();input.add(item(7,"Save PDF","Print document"));input.add(item(22,"Café","Heading · line 8"));input.add(item(31,"Café","Heading · line 90"));input.add(item(44,"[Draft].md","content://local/other"));

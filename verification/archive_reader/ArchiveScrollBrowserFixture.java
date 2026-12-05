@@ -1,6 +1,9 @@
 package com.example.markdowndesk.workspace.archive;
 public final class ArchiveScrollBrowserFixture {
   public static void main(String[] args){
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
     StringBuilder html=new StringBuilder("<!doctype html><html><head><meta charset='utf-8'></head><body>");
     html.append("<a id='archive-before' href='#' data-more='1'>Earlier</a>")
         .append("<div id='archive-stream'>");

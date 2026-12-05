@@ -112,6 +112,9 @@ public final class WorkspaceDirectoryLoaderCheck {
   check(p.calls==1&&p.rows.closes==1,"no retry query or close");
  }
  public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
   Looper.getMainLooper();ExecutorService pool=worker();
   try{
    if(args.length>0&&args[0].equals("worker-reject")){pool.shutdown();Provider p=new Provider();WorkspaceTreeReader r=reader(p);MainQueue q=new MainQueue();rejects(()->start(r,q,new AtomicInteger()),RejectedExecutionException.class);released();check(p.calls==0&&q.size()==0,"worker refusal has no query/delivery");}

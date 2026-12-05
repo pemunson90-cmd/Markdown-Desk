@@ -7,6 +7,9 @@ import javax.tools.*;
 /** Insert actual pure DocumentIO codec and constants into a controlled resolver boundary. */
 public final class ExtractStrictEncoding {
     public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         JavaCompiler compiler=ToolProvider.getSystemJavaCompiler();
         try(StandardJavaFileManager manager=compiler.getStandardFileManager(null,null,null)) {
             JavacTask task=(JavacTask)compiler.getTask(null,manager,null,List.of("-proc:none"),null,manager.getJavaFileObjects(Path.of(args[0]).toFile()));

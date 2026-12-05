@@ -65,6 +65,9 @@ public final class RendererGolden {
         System.out.printf(Locale.ROOT, "CONTRAST %-10s %-14s %.2f:1 %s%n", name, pair, ratio, ratio >= 4.5 ? "AA" : "BELOW-AA");
     }
     public static void main(String[] args) {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         equal("headings and offsets", "<h1 data-source-offset=\"0\">One &amp; Two</h1><h2 data-source-offset=\"13\">Deux</h2><h6 data-source-offset=\"22\">六</h6>", body("# One & Two\n\n## Deux\n\n###### 六"));
         equal("ordered and task lists", "<ol data-source-offset=\"0\"><li>First</li><li>Second</li></ol><ul data-source-offset=\"20\"><li><input type=\"checkbox\" disabled checked> Done</li><li><input type=\"checkbox\" disabled> Open</li></ul>", body("1. First\n2. Second\n\n- [x] Done\n- [ ] Open"));
         equal("table structure and escaped pipe", "<div class=\"table-scroll\" data-source-offset=\"0\"><table><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td>a|b</td><td>&lt;x&gt;</td></tr></tbody></table></div>", body("| A | B |\n| --- | --- |\n| a\\|b | <x> |"));

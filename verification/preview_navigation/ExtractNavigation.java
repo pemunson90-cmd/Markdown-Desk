@@ -7,6 +7,9 @@ import java.util.*;
 /** Copy exact Activity members, including its nested WebViewClient; no body substitutions. */
 public final class ExtractNavigation {
     public static void main(String[] args) throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         String source=Files.readString(Path.of(args[0]));
         Set<String> wanted=new LinkedHashSet<>(Arrays.asList("AnonymousClass2", "renderIo", "previewWork",
             "schedulePreview", "invalidatePreview", "previewDocumentId", "renderPreview", "acceptPreview", "stopPreview",

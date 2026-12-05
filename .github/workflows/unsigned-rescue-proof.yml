@@ -17,7 +17,6 @@ permissions:
 
 jobs:
   unsigned-proof:
-    if: ${{ inputs.pat_approved == true }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -74,6 +73,7 @@ jobs:
           retention-days: 7
 
       - name: Provide host fixture discovery tool
+        if: ${{ inputs.pat_approved == true }}
         shell: bash
         run: |
           set -euo pipefail
@@ -82,10 +82,14 @@ jobs:
           rg --version
 
       - name: Provision pinned host test dependencies
+        if: ${{ inputs.pat_approved == true }}
         shell: bash
         run: bash verification/setup_host_deps.sh
 
       - name: Verify changed Favorites and Bookmarks journeys
+        if: ${{ inputs.pat_approved == true }}
+        env:
+          PAT_TEST_APPROVED: '1'
         shell: bash
         run: |
           set -euo pipefail

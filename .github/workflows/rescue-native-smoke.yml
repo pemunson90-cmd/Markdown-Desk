@@ -18,6 +18,8 @@ concurrency:
 jobs:
   native-smoke:
     if: ${{ inputs.pat_approved == true }}
+    env:
+      PAT_TEST_APPROVED: '1'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:

@@ -6,6 +6,9 @@ import static com.example.markdowndesk.HistoryPinRecord.*;
 /** Closed pin audit plus synthetic interrupted maintenance, without a production executor. */
 public final class PinMaintenanceProbe {
     public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         Path parent=Paths.get(args[1]);Files.createDirectories(parent);MaintenanceRecoveryCheck.Fixture f=new MaintenanceRecoveryCheck.Fixture(parent);
         if(args[0].equals("init")){
             f.prepare(false);HistoryPins pins=HistoryPins.open(f.store,f.catalog,f.identity,f.index,f.disk);

@@ -252,6 +252,9 @@ public final class MaintenanceRecoveryCheck {
         rejects(oversized::open);cases++;
     }
     public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         if(args.length>0&&args[0].equals("memory")){
             byte[] retained=new byte[32*1024*1024];Arrays.fill(retained,(byte)7);
             Fixture f=new Fixture();f.nextOriginalSize=ProtectionStore.MAX_DOCUMENT_BYTES;f.prepare(false);f.publish();verifySurvivors(f);

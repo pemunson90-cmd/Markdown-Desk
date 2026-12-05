@@ -47,5 +47,8 @@ public final class SearchHitVerifierCheck {
   else if(mode.equals("runtime")){done();main().drain();check(result.get()!=null&&result.get().problem==SearchHitVerifier.Problem.HASH_FAILED&&field(null,"owner")==null,"bounded ordinary hash failure receipt");}
   else {await(FaultDigest.entered);try{check(field(t,"capture")==null,"worker consumed snapshot");t.cancel();check(field(t,"callback")==null&&SearchHitVerifier.tryVerify(()->{throw new AssertionError("BUSY recapture");},x->{})==null,"cancel held hash retains physical slot");}finally{FaultDigest.release.countDown();}done();main().drain();check(result.get()==null&&field(null,"owner")==null&&main().tasks.isEmpty(),"terminal cancellation no normal receipt/source retention");}
  }
- public static void main(String[]args)throws Exception{Looper.getMainLooper();try{if(args.length==0)normal();else isolated(args[0]);System.out.println("PASS SearchHitVerifier "+checks+" checks "+Arrays.toString(args));}finally{pool().shutdownNow();check(pool().awaitTermination(5,TimeUnit.SECONDS),"worker terminates");}}
+ public static void main(String[]args)throws Exception{
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }Looper.getMainLooper();try{if(args.length==0)normal();else isolated(args[0]);System.out.println("PASS SearchHitVerifier "+checks+" checks "+Arrays.toString(args));}finally{pool().shutdownNow();check(pool().awaitTermination(5,TimeUnit.SECONDS),"worker terminates");}}
 }

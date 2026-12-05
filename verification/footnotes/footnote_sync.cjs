@@ -1,3 +1,7 @@
+// Approval acknowledges actual owner consent for this delivery scope.
+if (process.env.PAT_TEST_APPROVED !== "1") {
+  throw new Error("Actual Pat approval for this delivery scope is required; no tests run.");
+}
 // Operator-owned behavioral check of the page's real sync scripts (appended after the
 // CASES prelude written by FootnoteSyncDump). Contract: editor->preview sync
 // mdScrollToSource(off) must land on the block whose data-source-offset is the greatest

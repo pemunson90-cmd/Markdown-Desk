@@ -7,6 +7,11 @@ on:
         type: boolean
         required: true
         default: false
+      checks:
+        description: Space-separated approved check IDs from verification/check_catalog.json
+        type: string
+        required: false
+        default: ''
 permissions:
   contents: read
 concurrency:
@@ -15,6 +20,9 @@ concurrency:
 jobs:
   owner-scope:
     if: ${{ inputs.pat_approved == true }}
+    env:
+      PAT_TEST_APPROVED: '1'
+      APPROVED_CHECKS: ${{ inputs.checks }}
     runs-on: ubuntu-24.04
     timeout-minutes: 110
     steps:
@@ -41,10 +49,11 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends ripgrep
           bash verification/setup_host_deps.sh
-      - name: Execute all current-phone host tests (portable deferrals explicit)
+      - name: Execute only approved current-phone check IDs
         shell: bash
         run: |
           set -euo pipefail
-          bash verification/run_current_phone_checks.sh
-          echo 'Required current-phone host checks PASS. Eighteen owner-deferred portable cross-installation families remain NOT RUN.' >> "$GITHUB_STEP_SUMMARY"
+          read -r -a approved_checks <<< "$APPROVED_CHECKS"
+          bash verification/run_current_phone_checks.sh "${approved_checks[@]}"
+          echo 'Selected checks completed. Archived portable families were not run.' >> "$GITHUB_STEP_SUMMARY"
           echo 'Physical Fold7, Samsung provider, IME and private signing require owner acceptance.' >> "$GITHUB_STEP_SUMMARY"

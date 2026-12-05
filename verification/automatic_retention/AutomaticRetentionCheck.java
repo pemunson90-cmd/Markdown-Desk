@@ -138,5 +138,8 @@ public final class AutomaticRetentionCheck {
    }
   }
  }
- public static void main(String[] args)throws Exception{if(args.length>0){memory();System.out.println("PASS automatic retention memory "+checks+" checks");return;}sweep();protectedAndDisabled();admissionAndCancellation();replacementAndReentry();replayGuards();finiteFaults();nativeGuards();survivorAndPolicyReplacement();fullControlAndNoIntent();System.out.println("PASS automatic retention "+checks+" checks");}
+ public static void main(String[] args)throws Exception{
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }if(args.length>0){memory();System.out.println("PASS automatic retention memory "+checks+" checks");return;}sweep();protectedAndDisabled();admissionAndCancellation();replacementAndReentry();replayGuards();finiteFaults();nativeGuards();survivorAndPolicyReplacement();fullControlAndNoIntent();System.out.println("PASS automatic retention "+checks+" checks");}
 }

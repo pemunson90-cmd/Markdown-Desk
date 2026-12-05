@@ -1,7 +1,7 @@
 ## Owner directive: delivery-only testing (2026-12-04)
 
 Pat: "I do not want random tests and I must approve any testing before it begins".
-Production, content, tweaks, fixes, edits, commits, pushes, merges and branch organization require no tests. Only an intended deliverable triggers planning of the smallest effective verification scope, and actual owner approval is required before execution. Unchanged features are excluded unless a concrete affected dependency is identified. Reuse applicable evidence. Never run stale expectations, create a permanent test for every fix, or rerun a suite by default. Verify the actual product; repair real defects, not obsolete assertions. After delivery, review tests for demonstrated usefulness and development stage; consolidate duplicates, archive obsolete or dormant tests outside active discovery, and preserve useful tests without automatic execution. Do not permanently delete files. Approval flags acknowledge consent; they do not grant it. This directive overrides conflicting older testing instructions, including delegated work and CI. Do not block production while awaiting test approval. Existing security, signing and feature-continuity requirements remain intact; any test execution requires approval.
+Production, content, tweaks, fixes, edits, commits, pushes, merges and branch organization require no tests. Only a real requested deliverable can justify the smallest effective verification scope, with actual Pat approval before execution. A commit, checkpoint or PR is not a deliverable. Approval flags acknowledge existing consent; they never grant consent. Unchanged features and dormant work are excluded. Reuse applicable evidence, fix actual defects rather than stale assertions, and archive obsolete or redundant tests without deleting history. No automatic test execution or permanent regression-test requirement. Production continues while approval is pending. This directive controls conflicting older instructions, including delegated work, release recipes and CI; preserve signing, security and product capabilities.
 
 ## Owner directive — connected feature delivery and real-use learning (2026-11-20)
 
@@ -92,9 +92,9 @@ If blocked by an external dependency, material product decision, unavailable pri
 ## Continuous implementation loop
 1. Resolve the **current** checked-out branch/PR/issue and current status; consult `docs/handoffs/LIVE_WORK_LEDGER.md` before planning. Inspect modified files, not the full project from scratch every turn.
 2. Pick the next unblocked part of the owner-authorized task. Define its smallest relevant verification set, stopping condition, and file ownership.
-3. Implement with explicit non-destructive migration and backward-compatibility requirements. Add behavioral tests before or with code; prefer meaningful functional tests over static source-string assertions.
-4. Run the *smallest relevant* local tests early; run broader host/build/regression suites at integration gates. Benchmark on matched fixtures when performance is affected. State exactly what ran, failed or was unavailable.
-5. Have an independent critical review where it improves correctness; fix defects, re-test and inspect final diff. Merge only when applicable code-review and safety gates pass.
+3. Implement with explicit non-destructive migration and backward-compatibility requirements. Preserve current product behavior; create persistent tests only when their continuing value is justified, with owner approval before any execution.
+4. At a real requested deliverable, agree the smallest effective test scope with Pat before execution. Routine implementation, checkpoints and integration require no tests. State evidence and limitations accurately.
+5. Have an independent critical review where it improves correctness; fix defects and inspect the final diff. Any test execution requires delivery-specific owner approval. Preserve applicable source review and signing/security requirements.
 6. Commit in coherent units; use one PR per meaningful integrated change. Merge only within the authorized scope. Continue the assigned work; stop when it is complete.
 7. Maintain a reproducible checkpoint before long context compaction, task transition or interruption. If unable to proceed anywhere, give a concise factual blocker report and the next exact action.
 

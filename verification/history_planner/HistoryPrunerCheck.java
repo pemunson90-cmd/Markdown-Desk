@@ -135,5 +135,8 @@ public final class HistoryPrunerCheck {
         blocked(new HistoryPruner(new HistoryGraph(f.store,f.catalog,f.identity,f.index,new HistoryPolicy(64L*1024*1024,1),128)).planAutomatic(1,1),HistoryPruner.BlockedReason.INCOMPLETE_GRAPH);
         check(headroom[headroom.length-1]==0,"headroom live after bounded scan exhaustion");
     }
-    public static void main(String[] args)throws Exception{if(args.length==0)regular();else memory();System.out.println("PASS history planner production fixtures: "+checks+" checks; pure host previews only");}
+    public static void main(String[] args)throws Exception{
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }if(args.length==0)regular();else memory();System.out.println("PASS history planner production fixtures: "+checks+" checks; pure host previews only");}
 }

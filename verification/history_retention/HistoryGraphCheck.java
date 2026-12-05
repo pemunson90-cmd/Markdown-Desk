@@ -152,5 +152,8 @@ public final class HistoryGraphCheck {
         check(bounded.usageComplete&&bounded.actualBytes>g.actualBytes,"budget exhaustion still reports complete actual regular-file usage");
         check(headroom[0]==0,"32MiB headroom remains live through metadata exhaustion");
     }
-    public static void main(String[] args)throws Exception {if(args.length>0)memory();else {regular();completionStages();}System.out.println("PASS retention graph production fixtures: "+checks+" checks; read-only host evidence only");}
+    public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }if(args.length>0)memory();else {regular();completionStages();}System.out.println("PASS retention graph production fixtures: "+checks+" checks; read-only host evidence only");}
 }

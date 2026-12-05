@@ -20,6 +20,9 @@ public final class ArchiveJournalConditionalCheck {
     }
     private interface Checked {void run()throws Exception;}
     public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         Path root=Files.createTempDirectory("journal-cas-"),file=root.resolve("notes.ajn2");
         try {
             ArchiveJournal first=new ArchiveJournal(file.toFile());

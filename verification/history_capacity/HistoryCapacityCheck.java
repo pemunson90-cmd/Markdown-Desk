@@ -118,6 +118,9 @@ public final class HistoryCapacityCheck {
   check(c.inspect().usageComplete&&!c.inspect().mutationBlocked,"fully accounted optional native damage blocks mandatory protection");put(b,"attempted");
  }
  public static void main(String[] args)throws Exception{
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
   String mode=args.length==0?"policy":args[0];
   switch(mode){
    case "policy":policy();break;

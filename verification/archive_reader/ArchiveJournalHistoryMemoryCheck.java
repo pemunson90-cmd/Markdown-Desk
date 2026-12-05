@@ -31,6 +31,9 @@ public final class ArchiveJournalHistoryMemoryCheck {
         a.type="note";return a;
     }
     public static void main(String[] ignored)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         Path dir=Files.createTempDirectory("history-memory-");Path path=dir.resolve("journal.ajn2");
         try {
             char[] huge=new char[180000];Arrays.fill(huge,'x');

@@ -5,6 +5,9 @@ final class ReviewRegression {
  static void check(boolean v,String m){checks++;if(!v)throw new AssertionError(m);}
  static String xml(DocxCheck.Sink sink)throws Exception{try(ZipInputStream z=new ZipInputStream(new ByteArrayInputStream(sink.toByteArray()))){ZipEntry e;while((e=z.getNextEntry())!=null)if(e.getName().equals("word/document.xml"))return new String(z.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8);}throw new AssertionError();}
  public static void main(String[]args)throws Exception{
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
   // Legal maximum-line inputs used to overflow the Java regex stack.
   for(String s:new String[]{"-".repeat(16384),"a|b\n"+"|---".repeat(3000)}){DocxCheck.Sink out=new DocxCheck.Sink();DocxCheck.export(s,out);check(out.closes==1,"stack-safe scanner closes");}
   String source="**a\\!** [a\\!](https://example.com) ![a\\!](https://blocked)\n\n$x$ and $$y$$\n\none\rtwo\n\n```\none\rtwo\n```\n\n**bad *nested** one\rtwo\n\n````\nsecret\n````\n\n```\ncode\n```TAIL\n";

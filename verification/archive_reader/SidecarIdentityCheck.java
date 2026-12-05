@@ -15,6 +15,9 @@ public final class SidecarIdentityCheck {
         return a;
     }
     public static void main(String[] args) {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         String title="Shared title", unsafe="id/a", canonical="id_a";
         String fresh=ArchiveMarkdownIndexes.fileName(title,unsafe);
         String safe=ArchiveMarkdownIndexes.fileName(title,canonical);

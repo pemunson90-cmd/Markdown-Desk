@@ -15,6 +15,9 @@ public class BaselineBehaviorCheck {
         checks++;
     }
     public static void main(String[] args) throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         Locale.setDefault(Locale.US);
         SearchEngine.Options literal = new SearchEngine.Options(false, false, false);
         List<SearchEngine.Match> matches = SearchEngine.findAll("Cat\r\ncat catfish", "cat", literal);

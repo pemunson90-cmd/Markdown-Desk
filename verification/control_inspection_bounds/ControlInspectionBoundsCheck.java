@@ -18,6 +18,9 @@ public final class ControlInspectionBoundsCheck {
   void put(String n,byte[] b)throws Exception{Files.write(root.resolve(n),b);}
  }
  public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
   Fixture empty=new Fixture();check(empty.store.inspectBounded(0,0).actualEntries==0);
   reject(()->empty.store.inspectBounded(-1,0));reject(()->empty.store.inspectBounded(0,-1));
   reject(()->empty.store.inspectBounded(HistoryControlStore.MAX_BYTES+1,0));reject(()->empty.store.inspectBounded(0,HistoryControlStore.MAX_ENTRIES+1));

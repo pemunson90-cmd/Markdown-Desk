@@ -57,6 +57,9 @@ public final class SaveCoordinatorCheck {
         try {f.save();throw new AssertionError("save falsely succeeded");} catch(SaveCoordinator.SaveFailure e){return e;}
     }
     public static void main(String[] ignored)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         try(Fixture f=new Fixture()) {
             SaveCoordinator.Result result=f.save();
             check(f.provider.writes==1,"exactly one write"); bytes(EDITED,f.provider.value,"verified bytes");

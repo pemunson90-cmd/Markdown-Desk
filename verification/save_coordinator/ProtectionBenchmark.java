@@ -5,6 +5,9 @@ import java.util.*;
 /** Matched host-only fixtures; no device responsiveness claim. */
 public final class ProtectionBenchmark {
  public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
   System.out.println("fixture,bytes,first_ms,second_ms,third_ms,median_ms,persisted_bytes");
   for(String name:new String[]{"10k.md","100k.md","500k.md","exact-8MiB.md"}) {
    byte[] original=Files.readAllBytes(Path.of(args[0],name));byte[] edited=original.clone();edited[0]=(byte)(original[0]=='a'?'b':'a');

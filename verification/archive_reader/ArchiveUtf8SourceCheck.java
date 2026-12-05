@@ -75,6 +75,9 @@ public final class ArchiveUtf8SourceCheck {
         System.out.println("PASS: linear LLM exports, ChatGPT branches/selection/Unicode/roles/dates, malformed graphs and spool cleanup");
     }
     public static void main(String[] ignored)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         formats();
         Collector ascii=parse(json("ascii"));eq(ascii.content.toString(),"ascii","ASCII content");
         byte[] emoji=json("a😀z");byte[] bom=new byte[emoji.length+3];

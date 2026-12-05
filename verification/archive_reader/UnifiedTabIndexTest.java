@@ -7,6 +7,9 @@ import java.util.List;
 public final class UnifiedTabIndexTest {
     static void ok(boolean b,String why){if(!b)throw new AssertionError(why);}
     public static void main(String[] ignored){
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         List<UnifiedTabIndex.Entry> md=new ArrayList<>(),json=new ArrayList<>(),inspector=new ArrayList<>();
         for(int i=0;i<14;i++){
             md.add(new UnifiedTabIndex.Entry(UnifiedTabIndex.Kind.MARKDOWN,"id"+i,"Write "+i,i==0,i==2));

@@ -2,6 +2,9 @@ package com.example.markdowndesk;
 public final class JsonReaderSelectionCheck {
     static void check(boolean value,String why){if(!value)throw new AssertionError(why);}
     public static void main(String[] args){
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         String value="before 😈 chosen text after";int at=value.indexOf("chosen"),end=at+6;
         JsonReaderSelection s=JsonReaderSelection.capture("content://docs/1","$[\"text\"]",65536,90000,value,at,end);
         check(s!=null&&s.locate("content://docs/1","$[\"text\"]",65536,90000,value)==at,"exact page restoration");

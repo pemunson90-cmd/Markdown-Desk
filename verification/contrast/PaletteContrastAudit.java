@@ -14,6 +14,9 @@ public final class PaletteContrastAudit {
         return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);
     }
     public static void main(String[] args) {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         boolean gate = args.length == 1 && args[0].equals("--gate");
         int failures = 0;
         System.out.println("theme,pair,contrast,required,result");

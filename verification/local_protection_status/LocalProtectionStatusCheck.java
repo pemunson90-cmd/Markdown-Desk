@@ -97,5 +97,8 @@ public final class LocalProtectionStatusCheck {
         check(!incomplete.usageComplete&&incomplete.mutationBlocked&&incomplete.issues.contains(HistoryController.LocalProtectionIssue.BACKEND_DIAGNOSTICS_PRESENT),"directory validation failure honestly incomplete and sanitized");
         Fixture unchecked=new Fixture();unchecked.disk.uncheckedFailure=true;refused(()->unchecked.controller.inspectLocalProtection());
     }
-    public static void main(String[] args)throws Exception{normal();unavailableAndIncomplete();races();System.out.println("Local protection status: "+checks+" checks PASS");}
+    public static void main(String[] args)throws Exception{
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }normal();unavailableAndIncomplete();races();System.out.println("Local protection status: "+checks+" checks PASS");}
 }

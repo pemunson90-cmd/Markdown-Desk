@@ -7,6 +7,9 @@ import javax.tools.*;
 /** Executes the exact live refresh and its selection helper, parsed from production. */
 public final class ExtractAppearance {
     public static void main(String[] args) throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         String source = Files.readString(Path.of(args[0]));
         JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
         var files = compiler.getStandardFileManager(null, null, null).getJavaFileObjects(args[0]);

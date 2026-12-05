@@ -51,6 +51,7 @@ public class SplashStoreTest {
     }
 
     public static void main(String[] args) throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) throw new IllegalStateException("Actual Pat test approval required");
         System.out.println("defaults");
         Context c = fresh();
         List<SplashStore.Item> all = SplashStore.all(c);
