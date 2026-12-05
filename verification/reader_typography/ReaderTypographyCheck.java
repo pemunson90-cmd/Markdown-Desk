@@ -6,6 +6,9 @@ final class ReaderTypographyCheck {
  static void eq(Object a,Object b){checks++;if(!a.equals(b))throw new AssertionError("Expected "+a+" got "+b);}
  static void has(String html,String css){checks++;if(!html.contains(css))throw new AssertionError(css);}
  public static void main(String[] args)throws Exception{
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
   Locale.setDefault(Locale.FRANCE);
   ReaderTypography defaults=ReaderTypography.defaults();
   for(int i=0;i<9;i++){

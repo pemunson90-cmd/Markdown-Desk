@@ -88,5 +88,8 @@ public final class HistoryActionsCheck {
    a.select(left,right,h);a.destroy();a.io.drain();a.main.drain();check(a.historyDialog==latest,"postdestroy diff cannot create dialog");
   }
  }
- public static void main(String[] args)throws Exception {staleLoads();naming();staleNameConfirmations();statuses();rowsAndActions();diff();System.out.println("History Activity integration: "+checks+" checks PASS (real backend, modeled Android boundary)");}
+ public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }staleLoads();naming();staleNameConfirmations();statuses();rowsAndActions();diff();System.out.println("History Activity integration: "+checks+" checks PASS (real backend, modeled Android boundary)");}
 }

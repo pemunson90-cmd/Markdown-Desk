@@ -17,6 +17,9 @@ import javax.tools.ToolProvider;
 /** Extracts exact MainActivity method text using javac's parsed source positions. */
 public final class ExtractMethods {
     public static void main(String[] args) throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         Path source = Path.of(args[0]);
         JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
         var files = compiler.getStandardFileManager(null, null, null).getJavaFileObjects(source.toFile());

@@ -12,6 +12,9 @@ public final class CoordinatorCancelGuardCheck {
     Field f=target.getClass().getDeclaredField(name);f.setAccessible(true);f.set(target,value);
   }
   public static void main(String[] args) throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
     sun.misc.Unsafe unsafe;
     Field theUnsafe=sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
     theUnsafe.setAccessible(true);unsafe=(sun.misc.Unsafe)theUnsafe.get(null);

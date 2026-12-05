@@ -141,5 +141,8 @@ public final class HistoryPressureCheck {
     static void record(DataOutputStream out,ProtectionStore.StoredRecord r)throws IOException{text(out,r.rootRole);text(out,r.filename);text(out,r.id);text(out,r.kind);out.writeLong(r.serializedBytes);text(out,r.envelopeHash);}
     static void strings(DataOutputStream out,Collection<String> values)throws IOException{out.writeInt(values.size());for(String value:values)text(out,value);}
     static void text(DataOutputStream out,String value)throws IOException{if(value==null){out.writeInt(-1);return;}byte[] bytes=value.getBytes(StandardCharsets.UTF_8);out.writeInt(bytes.length);out.write(bytes);}
-    public static void main(String[] args)throws Exception{if(args.length==0)regular();else memory();System.out.println("PASS explicit pressure planner fixtures: "+checks+" checks; pure host previews only");}
+    public static void main(String[] args)throws Exception{
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }if(args.length==0)regular();else memory();System.out.println("PASS explicit pressure planner fixtures: "+checks+" checks; pure host previews only");}
 }

@@ -272,6 +272,9 @@ public final class HistoryControllerCheck {
         System.out.println("History controller fresh startup: "+checks+" checks PASS");
     }
     public static void main(String[] args)throws Exception{
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         if(args.length>0){if(args[0].equals("blocked"))blockedChild(Paths.get(args[1]));else reopenChild(Paths.get(args[1]));return;}
         identitiesAndNames();namingFailures();verifiedRoutes();comparisons();startup();retainedPolicy();
         System.out.println("History controller: "+checks+" checks PASS");

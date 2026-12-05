@@ -5,6 +5,9 @@ import java.nio.file.*;
 /** Behavioral checks for exact AST slices, independent of Android symbols. */
 public final class ParsedJavaSourceCheck {
     public static void main(String[] args) throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         Path fixture = Path.of(args[0]);
         String method = "void render() {\r\n        // preserve braces { } and Unicode 😀\r\n        unknown.call(\"λ\");\r\n    }";
         String field = "String title = \"😀\";";

@@ -8,6 +8,9 @@ final class DocxCheck {
  static MarkdownDocx.Result export(String source,Sink out)throws Exception{return MarkdownDocx.export(source,"Document",out,MarkdownDocx.Limits.defaults(),()->{});}
  static void failure(String source,Sink sink,MarkdownDocx.Limits limits,MarkdownDocx.Cancellation cancel)throws Exception{try{MarkdownDocx.export(source,"Document",sink,limits,cancel);throw new AssertionError("must fail");}catch(IOException expected){checks++;}check(sink.closes==1,"owned close once");}
  public static void main(String[]args)throws Exception{
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
   Sink out=new Sink();MarkdownDocx.Result r=export(fixture,out);check(out.closes==1,"success closes");check(r.length==out.size(),"length");check(r.sha256.equals(hex(java.security.MessageDigest.getInstance("SHA-256").digest(out.toByteArray()))),"actual digest");check(!r.warnings.isEmpty(),"blocked resources warn");Files.write(Path.of(args[0],"rich.docx"),out.toByteArray());
   Sink again=new Sink();export(fixture,again);check(Arrays.equals(out.toByteArray(),again.toByteArray()),"deterministic");
   TimeZone originalZone=TimeZone.getDefault();TimeZone.setDefault(TimeZone.getTimeZone("America/Los_Angeles"));Sink otherZone=new Sink();export(fixture,otherZone);TimeZone.setDefault(originalZone);check(Arrays.equals(out.toByteArray(),otherZone.toByteArray()),"timezone independent ZIP");

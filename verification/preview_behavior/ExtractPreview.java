@@ -6,6 +6,9 @@ import java.util.*;
 /** Parse production source; execute exact preview methods and watcher in host boundaries. */
 public final class ExtractPreview {
     public static void main(String[] args) throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         Path source = Path.of(args[0]);
         boolean baseline = args.length > 3;
         Set<String> names = baseline ? Set.of("schedulePreview", "renderPreview")

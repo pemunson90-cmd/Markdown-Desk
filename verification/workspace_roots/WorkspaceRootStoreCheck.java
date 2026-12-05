@@ -7,6 +7,9 @@ public final class WorkspaceRootStoreCheck {
  static final class Resolver extends ContentResolver {List<UriPermission> grants=new ArrayList<>();public List<UriPermission> getPersistedUriPermissions(){return grants;}void grant(Uri uri,boolean read){grants.add(new UriPermission(uri,read));}}
  static Uri uri(int n){return Uri.parse("content://provider/tree/root"+n);}
  public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
   Prefs p=new Prefs();Resolver r=new Resolver();WorkspaceRootStore s=new WorkspaceRootStore(new Context(p));check(s.list(r).isEmpty(),"absent empty");
   reject(()->s.rememberGranted(uri(1),"one",r));check(p.commits==0,"missing grant no mutation");r.grant(uri(1),false);reject(()->s.rememberGranted(uri(1),"one",r));r.grant(uri(1),true);
   s.rememberGranted(uri(1),"one",r);check(s.list(r).get(0).access==WorkspaceRootStore.Access.CURRENT,"current persisted read");

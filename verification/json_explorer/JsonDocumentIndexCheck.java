@@ -25,6 +25,9 @@ public final class JsonDocumentIndexCheck {
         try{parse(source);throw new AssertionError("accepted malformed JSON");}catch(IOException expected){}
     }
     public static void main(String[] args)throws Exception{
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         Collect all=parse("{\"a\":[\"hello😈\",true,null,1.25],\"a\":{},\"quote\\\"\\n\":[]}");
         eq(all.nodes,8,"all containers and scalars retained");
         eq(new HashSet<>(all.ids).size(),8,"duplicate field names have distinct source positions");

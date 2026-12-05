@@ -1,9 +1,17 @@
 name: Moonshot recovery source and Android verification
 on:
-  push:
-    branches: [moonshot/professional-upgrade-20261031]
-    paths: ['.github/workflows/moonshot-recovery-verify.yml']
   workflow_dispatch:
+    inputs:
+      pat_approved:
+        description: Pat explicitly approved this delivery verification scope
+        type: boolean
+        required: true
+        default: false
+      checks:
+        description: Space-separated approved check IDs from verification/check_catalog.json
+        type: string
+        required: false
+        default: ''
 permissions:
   contents: read
 concurrency:
@@ -11,7 +19,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   recover:
-    if: github.ref == 'refs/heads/moonshot/professional-upgrade-20261031'
+    if: ${{ github.ref == 'refs/heads/moonshot/professional-upgrade-20261031' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     permissions:
@@ -55,6 +63,10 @@ jobs:
           retention-days: 7
   host:
     needs: recover
+    if: ${{ inputs.pat_approved == true }}
+    env:
+      PAT_TEST_APPROVED: '1'
+      APPROVED_CHECKS: ${{ inputs.checks }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -71,13 +83,13 @@ jobs:
         run: |
           bash verification/setup_host_deps.sh
           command -v rg || { sudo apt-get update -qq; sudo apt-get install -y -qq ripgrep; }
-      - name: Run current-phone scope and repaired private-frame fixture
+      - name: Run only approved current-phone check IDs
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/host-proof"
-          bash verification/run_current_phone_checks.sh 2>&1 | tee "$RUNNER_TEMP/host-proof/current-phone.log"
-          bash verification/private_frame_preflight/run.sh 2>&1 | tee "$RUNNER_TEMP/host-proof/private-frame.log"
+          read -r -a approved_checks <<< "$APPROVED_CHECKS"
+          bash verification/run_current_phone_checks.sh "${approved_checks[@]}" 2>&1 | tee "$RUNNER_TEMP/host-proof/current-phone.log"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
@@ -86,6 +98,10 @@ jobs:
           retention-days: 7
   android:
     needs: recover
+    if: ${{ inputs.pat_approved == true }}
+    env:
+      PAT_TEST_APPROVED: '1'
+      APPROVED_CHECKS: ${{ inputs.checks }}
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:

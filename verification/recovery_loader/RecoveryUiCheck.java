@@ -4,6 +4,9 @@ public class RecoveryUiCheck {
  static int assertions;
  static void eq(Object e,Object a,String n){assertions++;if(!Objects.equals(e,a))throw new AssertionError(n+": expected="+e+", actual="+a);}
  public static void main(String[]args){
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
   MainActivity a=new MainActivity();SessionStore.State s=new SessionStore.State();
   for(int i=0;i<12;i++){DocumentTab t=new DocumentTab();t.uri="content://session/"+i;t.text="session"+i;s.tabs.add(t);}s.activeIndex=4;
   RecoveryStore.Draft d=new RecoveryStore.Draft();d.uri="content://orphan";d.text="unmatched draft";d.displayName="orphan.md";

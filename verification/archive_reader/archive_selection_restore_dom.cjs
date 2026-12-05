@@ -1,3 +1,8 @@
+"use strict";
+// Approval acknowledges actual owner consent for this delivery scope.
+if (process.env.PAT_TEST_APPROVED !== "1") {
+  throw new Error("Actual Pat approval for this delivery scope is required; no tests run.");
+}
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const restore=fs.readFileSync(process.argv[2],'utf8');

@@ -155,5 +155,8 @@ public final class IntentCodecCheck {
                 check(bounded.getMessage().startsWith("Complete intent "),"specifically complete-envelope bound rejected, not an unrelated decode failure");reached=true;break;}}
         check(reached&&headroom[headroom.length-1]==0,"overhead boundary reached under128MiB heap/32MiB held");
     }
-    public static void main(String[] args)throws Exception{if(args.length==0)regular();else memory();System.out.println("PASS inert history intent codec: "+checks+" checks; host only, no deletion authority");}
+    public static void main(String[] args)throws Exception{
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }if(args.length==0)regular();else memory();System.out.println("PASS inert history intent codec: "+checks+" checks; host only, no deletion authority");}
 }

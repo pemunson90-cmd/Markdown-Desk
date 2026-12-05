@@ -29,6 +29,9 @@ public final class Probe {
     }
 
     public static void main(String[] args) throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         if (args.length != 1) throw new IllegalArgumentException("Expected one named case");
         String input = source(args[0]);
         byte[] bytes = input.getBytes(StandardCharsets.UTF_8);

@@ -1,3 +1,7 @@
+## Current execution rule, 2026-12-04
+
+Every test below requires actual Pat approval for a real deliverable and a named minimal scope. Reuse existing evidence. Historical aggregate recipes are archived; active wrappers require explicit approved check IDs. Ordinary builds, source recovery and signing are separate from test execution. Production does not wait for test consent. Preserve original signer, source identity and user data.
+
 # CI and execution policy — Markdown Desk Professional
 
 This document defines **when to run tests** and **what their results establish**, not permission to waive any release or document-safety requirement. See [AGENTS.md](../AGENTS.md), [release gates](RELEASE_GATES.md), [ADR-001](decisions/ADR-001-safe-save-boundary.md), and [live status](STATUS.md).

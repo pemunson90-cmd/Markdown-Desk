@@ -1,14 +1,12 @@
 name: Markdown Desk native-picker and Downloads candidate proof
 on:
-  push:
-    branches:
-      - fix/downloads-contrast-20261030
-      - fix/native-picker-primary-20261030
-    paths:
-      - 'apps/MarkdownDesk/**'
-      - 'verification/contrast/**'
-      - '.github/workflows/downloads-contrast-proof.yml'
   workflow_dispatch:
+    inputs:
+      pat_approved:
+        description: Pat explicitly approved this delivery verification scope
+        type: boolean
+        required: true
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -16,6 +14,9 @@ concurrency:
   cancel-in-progress: true
 jobs:
   verify:
+    if: ${{ inputs.pat_approved == true }}
+    env:
+      PAT_TEST_APPROVED: '1'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:

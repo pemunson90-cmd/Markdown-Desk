@@ -2,6 +2,9 @@ public final class EditorUndoCheck {
  static int checks;static final int UNDO=16908338,REDO=16908339;
  static void yes(boolean value,String why){checks++;if(!value)throw new AssertionError(why);}
  public static void main(String[] args){
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
   UndoHarness a=new UndoHarness();a.setup();
   yes(a.buttons.size()==2&&a.buttons.keySet().iterator().next().equals("Undo"),"visible history actions first in their configured group");
   yes(a.descriptions.get("Undo").equals("Undo last edit")&&a.descriptions.get("Redo").equals("Redo last undone edit"),"accessible action names");

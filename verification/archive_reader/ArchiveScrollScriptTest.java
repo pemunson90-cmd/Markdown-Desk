@@ -2,6 +2,9 @@ package com.example.markdowndesk.workspace.archive;
 public final class ArchiveScrollScriptTest {
   private static void check(boolean ok,String why){if(!ok)throw new AssertionError(why);}
   public static void main(String[] args){
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
     String init=ArchiveScrollScript.boot();
     check(init.contains("mdarchive://adjacent")&&init.contains("mdArchiveInsert"),"scroll hooks");
     check(init.contains("stream.firstElementChild")&&init.contains("stream.lastElementChild"),"bounded DOM");

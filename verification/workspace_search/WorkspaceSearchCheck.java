@@ -16,6 +16,9 @@ public final class WorkspaceSearchCheck {
  static WorkspaceLiteralSearch.Limits caps(int dirs,int files,int rows,int depth,long bytes,long file,int matches,int metadata){return new WorkspaceLiteralSearch.Limits(dirs,files,rows,depth,bytes,file,matches,128,160,metadata);}
  static String sha(byte[] b)throws Exception{StringBuilder s=new StringBuilder();for(byte v:MessageDigest.getInstance("SHA-256").digest(b))s.append(String.format("%02x",v&255));return s.toString();}
  public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
   Provider p=new Provider();p.directory("root","nested");p.file("nested","one","\ufeffstart\r\n😀 needle needle\rend");WorkspaceLiteralSearch.Result r=search(p,"needle");check(r.state==WorkspaceLiteralSearch.State.COMPLETE&&r.hits.size()==1,"recursive complete");check(r.hits.get(0).matches.size()==2&&r.hits.get(0).matches.get(0).offsetUtf16==10,"BOM stripped UTF16 CRLF Unicode offsets");check(r.hits.get(0).matches.get(0).line==2&&r.hits.get(0).hash.equals(sha(p.data.get("one"))),"raw hash and line");check(p.closes==1,"closed before hits");
   Provider overlap=new Provider();overlap.file("root","f","aaaaa");r=search(overlap,"aaa");check(r.hits.get(0).matches.size()==3,"overlap literal");
   Provider boundary=new Provider();boundary.file("root","f","x".repeat(8191)+"needle"+"😀".repeat(100));r=search(boundary,"needle");check(r.hits.get(0).matches.get(0).offsetUtf16==8191&&r.hits.get(0).matches.get(0).snippet.length()<=160,"cross buffer bounded snippet");

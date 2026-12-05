@@ -3,6 +3,9 @@ package com.example.markdowndesk.workspace.annotations;
 public final class AnnotationToneCheck {
     static void ok(boolean yes,String why){if(!yes)throw new AssertionError(why);}
     public static void main(String[] args){
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         ok(AnnotationTone.labels().length==6,"six fixed colors");
         ok("violet".equals(AnnotationTone.fromTags(null)),"legacy null defaults violet");
         ok("violet".equals(AnnotationTone.fromTags("continuity, style")),"legacy tags default");

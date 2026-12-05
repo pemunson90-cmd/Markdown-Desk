@@ -43,6 +43,9 @@ public final class CapacityRestartProbe {
     interface Action {void run()throws Exception;}
     static void blocked(Action action,String reason)throws Exception {try{action.run();throw new AssertionError(reason);}catch(IOException expected){}}
     public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         String mode=args[0];Path parent=Paths.get(args[1]);Disk disk=new Disk();Bundle bundle=new Bundle(parent,disk);
         if(mode.equals("interrupt")){
             bundle.write();String boundary=args[2];if(boundary.startsWith("policy-"))bundle.register();

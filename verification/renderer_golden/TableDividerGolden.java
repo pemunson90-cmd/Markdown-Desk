@@ -36,6 +36,9 @@ public final class TableDividerGolden {
         check(columns+" table closes", rendered.endsWith("</tbody></table></div>"));
     }
     public static void main(String[] args) throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         wideTable(2000);
         wideTable(5000);
         String[] valid={"---|---", "|---|---|", " \t:---: | ---: ", "\t| :---: | --- |\t", "---|---|---"};

@@ -19,6 +19,9 @@ public final class WorkspaceTreeReaderCheck {
  static WorkspaceTreeReader reader(Resolver r){return new WorkspaceTreeReader(r,Uri.parse("content://provider/tree/root"));}
  static WorkspaceTreeReader.Page list(WorkspaceTreeReader r,CancellationSignal c){return r.prepareList(r.root(),WorkspaceTreeReader.Limits.defaults(),c).read();}
  public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
   Resolver r=new Resolver();WorkspaceTreeReader tree=reader(r);CancellationSignal c=new CancellationSignal();
   WorkspaceTreeReader.Page p=list(tree,c);check(p.state==WorkspaceTreeReader.State.COMPLETE&&p.entries.isEmpty(),"empty complete");check(r.calls==1&&r.rows.closes==1&&r.signal==c&&r.projection.length==6,"query contract and close");
   check(r.queried.toString().equals("content://provider/tree/root/document/root/children"),"exact root query");

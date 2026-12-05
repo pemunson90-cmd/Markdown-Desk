@@ -7,6 +7,9 @@ import static com.example.markdowndesk.HistoryPinRecord.*;
 /** Child killed externally at a real production durability callback. */
 public final class PinRestartProbe {
     public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         String mode=args[0];Path parent=Paths.get(args[1]);Files.createDirectories(parent);HistoryPinsCheck.Disk disk=new HistoryPinsCheck.Disk();
         ProtectionStore store=new ProtectionStore(parent.resolve("store").toFile(),disk,64L*1024*1024);
         HistoryCatalog catalog=new HistoryCatalog(parent.resolve("catalog").toFile(),store,disk);

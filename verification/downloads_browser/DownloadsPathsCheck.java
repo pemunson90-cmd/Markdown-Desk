@@ -55,6 +55,9 @@ public final class DownloadsPathsCheck {
         refuses(() -> DownloadsPaths.list(root, "Lots"), "bounded listing");
     }
     public static void main(String[] args) throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         Path dir=Files.createTempDirectory("md-downloads-test-");
         try {
             test(dir.toFile());

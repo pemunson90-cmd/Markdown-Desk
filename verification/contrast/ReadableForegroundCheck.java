@@ -49,6 +49,9 @@ public final class ReadableForegroundCheck {
         }
     }
     public static void main(String[] args) {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         verify("black on white",0xff000000,0xffffffff);
         verify("white on black",0xffffffff,0xff000000);
         verify("same white",0xffffffff,0xffffffff);

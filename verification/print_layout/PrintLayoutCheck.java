@@ -9,6 +9,9 @@ public final class PrintLayoutCheck {
  static void rejects(Work w){try{w.run();throw new AssertionError("invalid frame accepted");}catch(IllegalArgumentException expected){checks++;}}
  static String page(String md,int theme){return DocumentPrintLayout.frame(MarkdownRenderer.render(md,UiTheme.palette(theme,false),18),TOKEN);}
  public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
   Path out=Path.of(args[0]);Files.createDirectories(out);
   String html=MarkdownRenderer.render("# Exact body\n\nsource < & text",UiTheme.palette(0,false),18);
   String framed=DocumentPrintLayout.frame(html,TOKEN);

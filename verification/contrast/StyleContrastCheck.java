@@ -2,6 +2,9 @@ package com.example.markdowndesk;
 
 public final class StyleContrastCheck {
     public static void main(String[] args) {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         int checks=0;
         for(int theme=0;theme<9;theme++) for(boolean selected:new boolean[]{false,true}) for(boolean filled:new boolean[]{false,true}) {
             StyleHarness h=new StyleHarness();h.palette=UiTheme.palette(theme,false);

@@ -7,6 +7,9 @@ public final class RecoveryLoaderCheck {
     private static int assertions, cases, failures;
     private static Path root;
     public static void main(String[] args) throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         root=Files.createTempDirectory("recovery-loader-");
         try {
             run("shared authority failure keeps independent session/draft reads and raw protected evidence", () -> sharedStartupFailure());

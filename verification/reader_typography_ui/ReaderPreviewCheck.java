@@ -3,6 +3,9 @@ import java.util.*;
 public final class ReaderPreviewCheck {
  static int checks;static void yes(boolean v,String why){checks++;if(!v)throw new AssertionError(why);}
  public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
   ArrayDeque<Runnable> worker=new ArrayDeque<>(),main=new ArrayDeque<>();List<LatestPreview.Result> results=new ArrayList<>();LatestPreview preview=new LatestPreview(worker::add,main::add,results::add);
   ReaderTypography custom=ReaderTypography.defaults().withFamily(ReaderTypography.Family.SANS).withLineHeight(2f);
   LatestPreview.Request request=new LatestPreview.Request("tab",1,"# Heading",UiTheme.palette(0,false),18,1,custom);

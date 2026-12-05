@@ -7,6 +7,9 @@ import java.util.*;
 /** Generates a harness around the current production method, without duplicating it. */
 public final class ExtractStyle {
     public static void main(String[] args) throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         String source=Files.readString(Path.of(args[0]));
         JavaCompiler compiler=ToolProvider.getSystemJavaCompiler();
         try (StandardJavaFileManager fm=compiler.getStandardFileManager(null,null,null)) {

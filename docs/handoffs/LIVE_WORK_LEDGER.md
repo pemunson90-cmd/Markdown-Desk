@@ -1,3 +1,7 @@
+## Testing execution update, 2026-12-04
+
+Delivery-only approval and explicit check selection are operational on this branch. See [inventory and static audit](../maintenance/TEST_INVENTORY_20261204.md). Earlier executed results below remain historical evidence, not instructions to rerun suites. No tests or builds were run for this policy work. Product scope and ownership are unchanged; adopt at the next safe boundary.
+
 # FAST RESUME — POST-RELEASE MAINTENANCE COMPLETE
 
 - **Shipping baseline:** `V2.5.0` / code39, accepted and published by Pat (owner report). Original APK unchanged. Latest pre-maintenance guidance commit: `3775af3323ae97c133ef1969ca7e504356f9f833`.

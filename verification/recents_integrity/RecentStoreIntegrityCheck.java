@@ -27,6 +27,9 @@ public final class RecentStoreIntegrityCheck {
         if(!pass) throw new AssertionError(detail);
     }
     public static void main(String[] args) {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         MemoryPrefs prefs = new MemoryPrefs();
         Context ctx = new Context(prefs);
         String key = "recent_documents";

@@ -6,6 +6,9 @@ import java.util.*;
 /** Insert the exact parsed production method into a small host class. */
 public final class ExtractStatus {
     public static void main(String[] args) throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         Path source = Path.of(args[0]);
         ParsedJavaSource parsed = ParsedJavaSource.parse(source);
         CompilationUnitTree unit = parsed.unit;

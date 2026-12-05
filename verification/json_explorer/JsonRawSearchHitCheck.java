@@ -18,6 +18,9 @@ public final class JsonRawSearchHitCheck {
             s.append(String.format("%02x",b&255));return s.toString();
     }
     public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         String uri="content://provider/tree/authorized/document/export.json";
         String content="{\"name\":\"😀 needle\"}\r\n{\"again\":\"needle\"}";
         byte[] payload=content.getBytes(StandardCharsets.UTF_8);

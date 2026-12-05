@@ -12,6 +12,9 @@ public final class AndroidDurabilityCheck {
  static IOException fails(Action a)throws Exception{try{a.run();}catch(IOException e){assertions++;return e;}throw new AssertionError("failure accepted");}
  static void reset(){Os.calls.clear();Os.failure="";}
  public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
   AndroidDurability d=new AndroidDurability();File dir=Files.createTempDirectory("android-durability-").toFile();
   reset();d.syncDirectory(dir);check(Os.calls.equals(Arrays.asList("open","fstat","fsync","close")),"directory ordering");check((Os.flags&OsConstants.O_NOFOLLOW)!=0&&(Os.flags&OsConstants.O_CLOEXEC)!=0,"directory flags");
   for(String failure:new String[]{"open","fstat","fsync","close","fsync,close"}) {

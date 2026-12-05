@@ -6,6 +6,9 @@ import java.util.*;
 /** Fresh-JVM reader of synthetic interrupted-removal fixtures; no replay/unlink implementation. */
 public final class MaintenanceRestartProbe {
     public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         String mode=args[0];Path parent=Paths.get(args[1]);
         MaintenanceRecoveryCheck.Fixture f=new MaintenanceRecoveryCheck.Fixture(parent);
         if(mode.equals("seed")){

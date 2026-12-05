@@ -14,6 +14,9 @@ public final class WrapBenchmark {
         return text.toString();
     }
     public static void main(String[] args)throws Exception {
+        if (!"1".equals(System.getenv("PAT_TEST_APPROVED"))) {
+            throw new IllegalStateException("Actual Pat approval for this delivery scope is required; no tests run.");
+        }
         Method wrap=MainActivity.class.getDeclaredMethod("previewPageHtml",String.class,String.class);wrap.setAccessible(true);
         System.out.println("words,source_bytes,source_sha256,html_chars,wrapped_chars,reference1_ns,reference2_ns,reference3_ns,wrap1_ms,wrap2_ms,wrap3_ms");
         for(int words:new int[]{10000,100000,500000}) {
