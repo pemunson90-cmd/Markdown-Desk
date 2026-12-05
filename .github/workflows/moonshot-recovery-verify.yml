@@ -12,6 +12,11 @@ on:
         type: string
         required: false
         default: ''
+      native_proof:
+        description: Pat approved the native navigation emulator proof for this delivery
+        type: boolean
+        required: false
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -43,7 +48,10 @@ jobs:
             git apply --check "$RUNNER_TEMP/navigation.patch"
             git apply --index "$RUNNER_TEMP/navigation.patch"
             test "$(git write-tree | xargs -I{} git rev-parse '{}:apps/MarkdownDesk')" = 8457b064ebddcaebbfd4360116d99a11d1533585
-            git rm "$PAYLOAD"
+            RECOVERY_ARCHIVE="Scrap/recovery-applied/$(git rev-parse HEAD)"
+            mkdir -p "$RECOVERY_ARCHIVE"
+            RECOVERY_ARCHIVE="$(mktemp -d "$RECOVERY_ARCHIVE/payload-XXXXXXXX")"
+            git mv "$PAYLOAD" "$RECOVERY_ARCHIVE/"
             git config user.name 'pemunson90-cmd'
             git config user.email '272409536+pemunson90-cmd@users.noreply.github.com'
             git commit -m 'feat: restore searchable commands, outline and Recents with recovery tests'
@@ -63,7 +71,7 @@ jobs:
           retention-days: 7
   host:
     needs: recover
-    if: ${{ inputs.pat_approved == true }}
+    if: ${{ inputs.pat_approved == true && inputs.checks != '' }}
     env:
       PAT_TEST_APPROVED: '1'
       APPROVED_CHECKS: ${{ inputs.checks }}
@@ -98,10 +106,9 @@ jobs:
           retention-days: 7
   android:
     needs: recover
-    if: ${{ inputs.pat_approved == true }}
+    if: ${{ inputs.pat_approved == true && inputs.native_proof == true }}
     env:
       PAT_TEST_APPROVED: '1'
-      APPROVED_CHECKS: ${{ inputs.checks }}
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
