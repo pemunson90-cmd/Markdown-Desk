@@ -29,10 +29,10 @@ Production, content, tweaks, fixes, edits, commits, pushes, merges and branch or
 
 **Every test must answer a specific unresolved question whose answer could change the next engineering or delivery decision.** “Being thorough,” reassurance, and increasing test counts are not sufficient reasons to run more checks.
 
-- For an approved delivery only, the optional selector can suggest candidates. It never authorizes execution.
+- At an approved delivery boundary, use the existing selector only if useful; production does not require selection.
 - Define the smallest relevant verification set and its stopping condition for the actual change. Use maintained tests and existing evidence; do not create a new audit campaign by default.
 - Once the relevant checks and applicable required gates pass, **stop testing and proceed to delivery or the next authorized task**. Do not make the owner enforce this stopping point.
-- Reopen verification only for changed code or dependencies that affect the evidence, a failure, or a concrete new concern. Identify the question and run the affected checks; do not automatically restart every legacy suite.
+- At an approved delivery boundary, reopen verification only for changed code or dependencies that affect the evidence, a failure, or a concrete new concern. Identify the question and run the affected checks; do not automatically restart every legacy suite.
 - Reuse valid results across sessions, documentation edits, merges with unchanged application inputs, and publication of the same verified artifact. A new commit SHA alone does not invalidate test evidence; record the tested source/artifact and what changed.
 - Run required release gates once at the appropriate boundary. Do not bypass a failed gate or omit a genuinely required check, but do not multiply equivalent checks or add gates without a specific risk they resolve.
 - When the remaining question requires the phone, Fold layout, or a real file provider, move to that device acceptance step after the applicable local gates pass. More host testing cannot answer it.

@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Manual mixed diagnostic: raw provider hazards and product checks have distinct contracts.
 set -uo pipefail
+if [[ "${PAT_TEST_APPROVED:-}" != 1 ]]; then
+  echo 'Actual Pat approval for this delivery scope is required; nothing run.' >&2
+  exit 2
+fi
 cd "$(dirname "$0")/.."
 failed=0
 # Atomic URI preservation is a separate diagnostic; generic providers remain destructive.

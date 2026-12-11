@@ -1,6 +1,6 @@
 # Static testing inventory audit, 2026-12-04
 
-Base source: `009de26ed2daaef67b6629968b0cd015c7030fb0`. Static source, manifest and diff review only. No tests, builds, emulators or applications executed.
+Base source: `b5e11fb5889d7423df4661872a77e03d9c720e3b`. Static source, manifest and diff review only. No tests, builds, emulators or applications executed.
 
 Registered runnable checks: **106 to 105**. Executable verification source files: **254 to 217**. Counting rule: Java files with a public static main entrypoint; Python unittest or subprocess/assert fixtures; JavaScript assertion/browser fixtures under verification and the application test directory. Helpers, archived files and provenance snapshots are excluded. These are source files and runner entries, not invented runtime assertion totals.
 
