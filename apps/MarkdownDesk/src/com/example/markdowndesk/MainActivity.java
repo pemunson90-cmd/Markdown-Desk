@@ -195,6 +195,7 @@ public class MainActivity extends Activity {
     private AlertDialog workspaceDialog;
     private long downloadsRequest;
     private boolean pendingDownloadsSettings;
+    private Uri pendingDownloadsRelink;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final ExecutorService renderIo = Executors.newSingleThreadExecutor();
@@ -2346,6 +2347,10 @@ public class MainActivity extends Activity {
     }
 
     private void openDocument(final Uri uri, final int i, final boolean z, final boolean viewOnly) {
+        openDocument(uri, i, z, viewOnly, null);
+    }
+
+    private void openDocument(final Uri uri, final int i, final boolean z, final boolean viewOnly, final Uri replaced) {
         SearchLocation opening=this.searchOpenCall;
         if(opening==null||opening!=this.searchLocation||!opening.awaitingOpen||uri==null||!opening.hit.uri.toString().equals(uri.toString()))cancelSearchLocation();
         else opening.load=this.loadToken;
@@ -2357,6 +2362,9 @@ public class MainActivity extends Activity {
         int iFindTabByUri = findTabByUri(uri);
         if (iFindTabByUri >= 0) {
             switchToTab(iFindTabByUri, false);
+            if (replaced != null && DownloadsAccess.granted() && getContentResolver().getType(uri) != null) {
+                RecentStore.touch(this, uri.toString(), this.tabs.get(iFindTabByUri).displayName, replaced.toString());
+            }
             if (viewOnly) setMode(MODE_PREVIEW, false);
             searchOpenFinished(uri,this.loadToken);
             resolveUnifiedSearchJump(uri);
@@ -2374,13 +2382,13 @@ public class MainActivity extends Activity {
         this.io.execute(new Runnable() { // from class: com.example.markdowndesk.MainActivity$$ExternalSyntheticLambda64
             @Override // java.lang.Runnable
             public final void run() {
-                MainActivity.this.lambda$openDocument$31(uri, i2, i, z, viewOnly);
+                MainActivity.this.lambda$openDocument$31(uri, i2, i, z, viewOnly, replaced);
             }
         });
     }
 
     /* JADX INFO: Access modifiers changed from: private */
-    public /* synthetic */ void lambda$openDocument$31(final Uri uri, final int i, final int i2, final boolean z, final boolean viewOnly) {
+    public /* synthetic */ void lambda$openDocument$31(final Uri uri, final int i, final int i2, final boolean z, final boolean viewOnly, final Uri replaced) {
         try {
             final DocumentIO.ReadResult readResult = DocumentIO.read(getContentResolver(), uri);
             final DocumentIO.Metadata metadata = DocumentIO.metadata(getContentResolver(), uri);
@@ -2388,7 +2396,7 @@ public class MainActivity extends Activity {
             this.main.post(new Runnable() { // from class: com.example.markdowndesk.MainActivity$$ExternalSyntheticLambda93
                 @Override // java.lang.Runnable
                 public final void run() {
-                    MainActivity.this.lambda$openDocument$29(i, uri, metadata, readResult, strSha256, i2, viewOnly);
+                    MainActivity.this.lambda$openDocument$29(i, uri, metadata, readResult, strSha256, i2, viewOnly, replaced);
                 }
             });
         } catch (Exception e) {
@@ -2402,7 +2410,7 @@ public class MainActivity extends Activity {
     }
 
     /* JADX INFO: Access modifiers changed from: private */
-    public /* synthetic */ void lambda$openDocument$29(int i, Uri uri, DocumentIO.Metadata metadata, DocumentIO.ReadResult readResult, String str, int i2, boolean viewOnly) {
+    public /* synthetic */ void lambda$openDocument$29(int i, Uri uri, DocumentIO.Metadata metadata, DocumentIO.ReadResult readResult, String str, int i2, boolean viewOnly, Uri replaced) {
         if (i != this.loadToken || isFinishing()) {
             return;
         }
@@ -2418,7 +2426,7 @@ public class MainActivity extends Activity {
         documentTab.mode = viewOnly ? MODE_PREVIEW : MODE_EDIT;
         this.tabs.add(documentTab);
         this.activeTab = this.tabs.size() - MODE_PREVIEW;
-        RecentStore.touch(this, uri.toString(), documentTab.displayName);
+        RecentStore.touch(this, uri.toString(), documentTab.displayName, replaced == null ? null : replaced.toString());
         SearchLocation opening=this.searchLocation;
         if(opening==null||!opening.awaitingOpen||opening.load!=i||!opening.hit.uri.toString().equals(uri.toString()))opening=null;
         this.searchOpenCall=opening;
@@ -4766,7 +4774,7 @@ public class MainActivity extends Activity {
     }
 
     /** Explicit opt-in to shared storage for this file/document-manager workflow. */
-    private void requestDownloadsAccess() {
+    private void requestDownloadsAccess(final Uri replaced) {
         if (android.os.Build.VERSION.SDK_INT < 30) {
             showError("Direct Downloads browsing requires Android 11 or newer. Use Open file on this device.");
             return;
@@ -4776,6 +4784,7 @@ public class MainActivity extends Activity {
                 .setMessage("Enable All files access for Markdown Desk to browse and reopen downloaded documents without selecting each one. You can disable this permission at any time in Android Settings.")
                 .setPositiveButton("Open settings", (dialog, which) -> {
                     this.pendingDownloadsSettings = true;
+                    this.pendingDownloadsRelink = replaced;
                     Intent settings = new Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION);
                     settings.setData(Uri.parse("package:" + getPackageName()));
                     try { startActivity(settings); }
@@ -4790,13 +4799,22 @@ public class MainActivity extends Activity {
     }
 
     private void showDownloadsFolder(final String relative) {
+        showDownloadsFolder(relative, null);
+    }
+
+    private void showDownloadsFolder(final String relative, final Uri replaced) {
         if (isFinishing() || isDestroyed()) return;
-        if (!DownloadsAccess.granted()) { requestDownloadsAccess(); return; }
+        if (!DownloadsAccess.granted()) { requestDownloadsAccess(replaced); return; }
         final long request = ++this.downloadsRequest;
         try {
             this.io.execute(() -> {
                 try {
-                    final List<DownloadsPaths.Entry> entries = DownloadsAccess.list(relative);
+                    final List<DownloadsPaths.Entry> entries = new ArrayList<>(DownloadsAccess.list(relative));
+                    boolean newestFirst = getPreferences(MODE_PRIVATE).getBoolean("downloadsNewestFirst", false);
+                    if (newestFirst) {
+                        entries.sort(java.util.Comparator.comparing((DownloadsPaths.Entry entry) -> !entry.directory)
+                                .thenComparing(java.util.Comparator.comparingLong((DownloadsPaths.Entry entry) -> entry.modified).reversed()));
+                    }
                     this.main.post(() -> {
                         if (request != this.downloadsRequest || isFinishing() || isDestroyed()) return;
                         ArrayList<String> rows = new ArrayList<>();
@@ -4827,28 +4845,32 @@ public class MainActivity extends Activity {
                                     }
                                 };
                         AlertDialog dialog = historyDialogBuilder(
-                                    relative.isEmpty() ? "Downloads" : "Downloads / " + relative)
+                                    (replaced == null ? "Downloads" : "Choose file to relink") + (relative.isEmpty() ? "" : " / " + relative))
                                 .setAdapter(adapter, (ignored, index) -> {
                                     if (request != this.downloadsRequest || isFinishing() || isDestroyed()) return;
                                     if (!relative.isEmpty() && index == 0) {
-                                        showDownloadsFolder(DownloadsPaths.parent(relative));
+                                        showDownloadsFolder(DownloadsPaths.parent(relative), replaced);
                                         return;
                                     }
                                     int offset = index - (relative.isEmpty() ? 0 : 1);
                                     if (offset < 0 || offset >= entries.size()) return;
                                     DownloadsPaths.Entry selected = entries.get(offset);
                                     if (selected.directory) {
-                                        showDownloadsFolder(selected.relative);
+                                        showDownloadsFolder(selected.relative, replaced);
                                     } else {
                                         try {
                                             File file = DownloadsPaths.document(DownloadsAccess.root(), selected.relative);
-                                            openDocument(DownloadsAccess.uri(file), 3, false);
+                                            openDocument(DownloadsAccess.uri(file), 3, false, false, replaced);
                                         } catch (Exception failed) {
                                             showError("Downloaded document could not be opened.\n\n" + message(failed));
                                         }
                                     }
                                 })
-                                .setPositiveButton("Refresh", (ignored, which) -> showDownloadsFolder(relative))
+                                .setNeutralButton(newestFirst ? "Sort by name" : "Newest first", (ignored, which) -> {
+                                    getPreferences(MODE_PRIVATE).edit().putBoolean("downloadsNewestFirst", !newestFirst).apply();
+                                    showDownloadsFolder(relative, replaced);
+                                })
+                                .setPositiveButton("Refresh", (ignored, which) -> showDownloadsFolder(relative, replaced))
                                 .setNegativeButton("Close", null).create();
                         dialog.setOnShowListener(ignored -> {
                             workspaceDialogShown(dialog);
@@ -5761,7 +5783,8 @@ public class MainActivity extends Activity {
         super.onStart();
         if (this.pendingDownloadsSettings) {
             this.pendingDownloadsSettings = false;
-            if (DownloadsAccess.granted()) showDownloadsFolder("");
+            if (DownloadsAccess.granted()) showDownloadsFolder("", this.pendingDownloadsRelink);
+            this.pendingDownloadsRelink = null;
         }
     }
 
@@ -5929,8 +5952,8 @@ public class MainActivity extends Activity {
                 MainActivity.this.lambda$showRecentFailure$68(uri, dialogInterface, i);
             }
         }).setNegativeButton("Keep", (DialogInterface.OnClickListener) null);
-        if (uri != null && "downloads".equals(uri.getAuthority())) {
-            builder.setNeutralButton("Browse Downloads", (ignored, which) -> showDownloadsFolder(""));
+        if (uri != null && ("downloads".equals(uri.getAuthority()) || DownloadsAccess.AUTHORITY.equals(uri.getAuthority()))) {
+            builder.setNeutralButton("Relink in Downloads", (ignored, which) -> showDownloadsFolder("", uri));
         }
         builder.show();
     }
