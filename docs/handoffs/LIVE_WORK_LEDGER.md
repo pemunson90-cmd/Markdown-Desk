@@ -1,3 +1,5 @@
+> **Test purge 2026-12-12.** All tests, runners, the selector and test-only workflows referenced below were archived to `Scrap/test-purge-20261212/` under Pat's Dec 9 2026 bare-minimum rule. See [TEST_SELECTION.md](../TEST_SELECTION.md). References below are historical.
+
 ## Testing execution update, 2026-12-04
 
 Delivery-only approval and explicit check selection are operational on this branch. See [inventory and static audit](../maintenance/TEST_INVENTORY_20261204.md). Earlier executed results below remain historical evidence, not instructions to rerun suites. No tests or builds were run for this policy work. Product scope and ownership are unchanged; adopt at the next safe boundary.

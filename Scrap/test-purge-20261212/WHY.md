@@ -1,0 +1,585 @@
+# Test purge archive, 2026-12-12
+
+Pat's Dec 9 2026 rule: "all tests must be audited before they are run every time without fail. I want the literal actual bare minimum amount of testing." Duplicate, redundant and prove-a-point tests go to the archive with a note on why. Dec 4 2026: the only testing wanted is the bare minimum before a deliverable to confirm the app launches without crashing. No save tests unless Pat asks (exception: back out and resume in the same APK). No GitHub Actions unless Pat asks.
+
+Every file below was moved here with `git mv`, keeping its original path under this folder. Nothing was deleted. Restore a file by moving it back to its original path.
+
+Kept in place: nothing. Markdown Desk has no launch check outside GitHub Actions. The only install-and-launch smoke was a step inside `.github/workflows/rescue-native-smoke.yml` (archived below as a test-only Actions workflow). Build, packaging and signing helpers stay where they were (`apps/MarkdownDesk/build.sh`, `verification/compile_unsigned.sh`, `verification/setup_host_deps.sh`, `verification/first_signed_phone_candidate.sh`, `verification/device_context.py`), as do the build/export workflows.
+
+Earlier archive from the Dec 4 audit: `Scrap/testing-20261204/`.
+
+## Files
+- apps/MarkdownDesk/test/SplashStoreTest.java: unit test of SplashStore; not a launch check
+- apps/MarkdownDesk/test/stub/android/content/ContentResolver.java: unit test (SplashStoreTest) and its Android stubs; not a launch check
+- apps/MarkdownDesk/test/stub/android/content/Context.java: unit test (SplashStoreTest) and its Android stubs; not a launch check
+- apps/MarkdownDesk/test/stub/android/content/SharedPreferences.java: unit test (SplashStoreTest) and its Android stubs; not a launch check
+- apps/MarkdownDesk/test/stub/android/content/res/AssetManager.java: unit test (SplashStoreTest) and its Android stubs; not a launch check
+- apps/MarkdownDesk/test/stub/android/database/Cursor.java: unit test (SplashStoreTest) and its Android stubs; not a launch check
+- apps/MarkdownDesk/test/stub/android/graphics/Bitmap.java: unit test (SplashStoreTest) and its Android stubs; not a launch check
+- apps/MarkdownDesk/test/stub/android/graphics/BitmapFactory.java: unit test (SplashStoreTest) and its Android stubs; not a launch check
+- apps/MarkdownDesk/test/stub/android/net/Uri.java: unit test (SplashStoreTest) and its Android stubs; not a launch check
+- apps/MarkdownDesk/test/stub/android/provider/OpenableColumns.java: unit test (SplashStoreTest) and its Android stubs; not a launch check
+- verification/BaselineBehaviorCheck.java: unit fixture (search/editor/atomic commit)
+- verification/ExtractStrictEncoding.java: source-extraction helper used only by archived fixtures
+- verification/ParseJava.java: source-parse helper used only by archived fixtures
+- verification/RendererCheck.java: unit fixture (Markdown renderer)
+- verification/archive_navigation/ExtractNavigation.java: host feature/unit fixture (archive_navigation); not a launch check
+- verification/archive_navigation/NavigationHarness.java.template: host feature/unit fixture (archive_navigation); not a launch check
+- verification/archive_navigation/run.sh: host feature/unit fixture (archive_navigation); not a launch check
+- verification/archive_reader/ArchiveAnnotationSearchPagingTest.java: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/ArchiveCoreTest.java: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/ArchiveHighlightDump.java: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/ArchiveHighlightScriptTest.java: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/ArchiveInlineJsDump.java: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/ArchiveJournalConcurrencyCheck.java: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/ArchiveJournalConditionalCheck.java: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/ArchiveJournalHistoryCheck.java: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/ArchiveJournalHistoryMemoryCheck.java: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/ArchiveOverlapTest.java: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/ArchivePositionDump.java: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/ArchiveScrollBrowserFixture.java: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/ArchiveScrollScriptTest.java: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/ArchiveSearchSpecTest.java: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/ArchiveSegmentHintTest.java: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/ArchiveSelectionScriptCheck.java: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/ArchiveSelectionScriptDump.java: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/ArchiveStreamStressCheck.java: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/ArchiveTextCodecTest.java: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/ArchiveTranscriptIntegrityCheck.java: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/ArchiveUtf8SourceCheck.java: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/ArchiveViewportTest.java: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/ArchiveWorkspaceFeaturesTest.java: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/CoordinatorCancelGuardCheck.java: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/ExportReceiptCheck.java: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/LongIdIndexCheck.java: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/SidecarIdentityCheck.java: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/UnifiedSearchJumpCheck.java: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/UnifiedTabIndexTest.java: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/WorkspaceDeepLinksTest.java: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/WorkspaceDocumentLinksTest.java: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/archive_highlight_dom.cjs: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/archive_position_dom.cjs: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/archive_selection_dom.cjs: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/archive_selection_restore_dom.cjs: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/check_dex_linkage.py: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/run_annotation_dom.sh: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/run_archive_stream_stress.sh: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/run_core.sh: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/run_document_links.sh: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/run_journal_concurrency.sh: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/run_journal_conditional.sh: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/run_journal_history.sh: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/run_journal_history_memory.sh: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/run_sidecar_identity.sh: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/run_source_encoding.sh: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/run_transcript_integrity.sh: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/stress_compact700.py: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/test_exact_hit_window.py: host feature/unit fixture (archive_reader); not a launch check
+- verification/archive_reader/test_generation_sql.py: host feature/unit fixture (archive_reader); not a launch check
+- verification/autolinks/AutolinkGolden.java: host feature/unit fixture (autolinks); not a launch check
+- verification/autolinks/plain-baseline.sha256: host feature/unit fixture (autolinks); not a launch check
+- verification/autolinks/run.sh: host feature/unit fixture (autolinks); not a launch check
+- verification/automatic_retention/AutomaticRestartProbe.java: save/history/persistence test, Pat ruled no save tests
+- verification/automatic_retention/AutomaticRetentionCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/automatic_retention/README.md: save/history/persistence test, Pat ruled no save tests
+- verification/automatic_retention/run.sh: save/history/persistence test, Pat ruled no save tests
+- verification/automatic_retention/run_restart.py: save/history/persistence test, Pat ruled no save tests
+- verification/automatic_retention_policy/AutomaticRetentionPolicyCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/automatic_retention_policy/README.md: save/history/persistence test, Pat ruled no save tests
+- verification/automatic_retention_policy/run.sh: save/history/persistence test, Pat ruled no save tests
+- verification/benchmarks/HostBaseline.java: host benchmark, not a launch check
+- verification/benchmarks/run.sh: host benchmark, not a launch check
+- verification/check_baseline_inventory.py: closed v2.2.5 import identity check
+- verification/check_catalog.json: test selector catalog, exists only to run tests
+- verification/check_clean_rebuild.py: double clean rebuild reproducibility check, runs full host suite; redundant with build.sh
+- verification/check_current_source.py: source/ledger identity guard, static check not a launch check
+- verification/check_layout.py: static string-match regression on MainActivity layout
+- verification/check_live_appearance.py: static Appearance/contrast regression
+- verification/check_unsigned_build.py: unsigned APK audit; builds but never launches, duplicate of build.sh output checks
+- verification/compile_native_sources_only.sh: compile-only source gate (no APK, no launch) that also runs a unit check; build.sh already compiles
+- verification/contrast/ExtractStyle.java: host feature/unit fixture (contrast); not a launch check
+- verification/contrast/PaletteContrastAudit.java: host feature/unit fixture (contrast); not a launch check
+- verification/contrast/ReadableForegroundCheck.java: host feature/unit fixture (contrast); not a launch check
+- verification/contrast/SplashHintContrastCheck.java: host feature/unit fixture (contrast); not a launch check
+- verification/contrast/StyleContrastCheck.java: host feature/unit fixture (contrast); not a launch check
+- verification/contrast/run.sh: host feature/unit fixture (contrast); not a launch check
+- verification/contrast/run_style.sh: host feature/unit fixture (contrast); not a launch check
+- verification/contrast/stubs/android/graphics/drawable/GradientDrawable.java: host feature/unit fixture (contrast); not a launch check
+- verification/control_inspection_bounds/ControlInspectionBoundsCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/control_inspection_bounds/README.md: save/history/persistence test, Pat ruled no save tests
+- verification/control_inspection_bounds/run.sh: save/history/persistence test, Pat ruled no save tests
+- verification/document_io/DocumentIOCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/document_io/README.md: save/history/persistence test, Pat ruled no save tests
+- verification/document_io/run.sh: save/history/persistence test, Pat ruled no save tests
+- verification/document_io/stubs/android/content/ContentResolver.java: save/history/persistence test, Pat ruled no save tests
+- verification/document_io/stubs/android/database/Cursor.java: save/history/persistence test, Pat ruled no save tests
+- verification/document_io/stubs/android/net/Uri.java: save/history/persistence test, Pat ruled no save tests
+- verification/document_io/stubs/android/os/ParcelFileDescriptor.java: save/history/persistence test, Pat ruled no save tests
+- verification/docx_export/DocxCheck.java: host feature/unit fixture (docx_export); not a launch check
+- verification/docx_export/README.md: host feature/unit fixture (docx_export); not a launch check
+- verification/docx_export/ReviewRegression.java: host feature/unit fixture (docx_export); not a launch check
+- verification/docx_export/check.py: host feature/unit fixture (docx_export); not a launch check
+- verification/docx_export/check_pdf.py: host feature/unit fixture (docx_export); not a launch check
+- verification/docx_export/run.sh: host feature/unit fixture (docx_export); not a launch check
+- verification/docx_publication/DocxPublicationCheck.java: host feature/unit fixture (docx_publication); not a launch check
+- verification/docx_publication/README.md: host feature/unit fixture (docx_publication); not a launch check
+- verification/docx_publication/run.sh: host feature/unit fixture (docx_publication); not a launch check
+- verification/docx_publication/stubs/android/content/ContentResolver.java: host feature/unit fixture (docx_publication); not a launch check
+- verification/docx_publication/stubs/android/content/Context.java: host feature/unit fixture (docx_publication); not a launch check
+- verification/docx_publication/stubs/android/os/Handler.java: host feature/unit fixture (docx_publication); not a launch check
+- verification/docx_publication/stubs/android/os/Looper.java: host feature/unit fixture (docx_publication); not a launch check
+- verification/docx_publication/stubs/android/provider/DocumentsContract.java: host feature/unit fixture (docx_publication); not a launch check
+- verification/docx_publication/stubs/android/system/ErrnoException.java: host feature/unit fixture (docx_publication); not a launch check
+- verification/docx_publication/stubs/android/system/Os.java: host feature/unit fixture (docx_publication); not a launch check
+- verification/docx_publication/stubs/android/system/OsConstants.java: host feature/unit fixture (docx_publication); not a launch check
+- verification/docx_publication/stubs/android/system/StructStat.java: host feature/unit fixture (docx_publication); not a launch check
+- verification/docx_ui/DocxHarness.template: host feature/unit fixture (docx_ui); not a launch check
+- verification/docx_ui/DocxPickerCheck.java: host feature/unit fixture (docx_ui); not a launch check
+- verification/docx_ui/DocxUiCheck.java: host feature/unit fixture (docx_ui); not a launch check
+- verification/docx_ui/ExtractDocxUi.java: host feature/unit fixture (docx_ui); not a launch check
+- verification/docx_ui/Intent.java: host feature/unit fixture (docx_ui); not a launch check
+- verification/docx_ui/README.md: host feature/unit fixture (docx_ui); not a launch check
+- verification/docx_ui/latest-output.txt: host feature/unit fixture (docx_ui); not a launch check
+- verification/docx_ui/proxy_stubs/android/app/Activity.java: host feature/unit fixture (docx_ui); not a launch check
+- verification/docx_ui/proxy_stubs/android/os/Bundle.java: host feature/unit fixture (docx_ui); not a launch check
+- verification/docx_ui/run.sh: host feature/unit fixture (docx_ui); not a launch check
+- verification/downloads_browser/DownloadsPathsCheck.java: host feature/unit fixture (downloads_browser); not a launch check
+- verification/downloads_browser/native_reopen.py: emulator feature test for Downloads browse, Recents reopen and revoke
+- verification/downloads_browser/run.sh: host feature/unit fixture (downloads_browser); not a launch check
+- verification/editor_undo/EditorUndoCheck.java: host feature/unit fixture (editor_undo); not a launch check
+- verification/editor_undo/ExtractUndo.java: host feature/unit fixture (editor_undo); not a launch check
+- verification/editor_undo/README.md: host feature/unit fixture (editor_undo); not a launch check
+- verification/editor_undo/UndoHarness.template: host feature/unit fixture (editor_undo); not a launch check
+- verification/editor_undo/latest-output.txt: host feature/unit fixture (editor_undo); not a launch check
+- verification/editor_undo/run.sh: host feature/unit fixture (editor_undo); not a launch check
+- verification/footnotes/FootnoteGolden.java: host feature/unit fixture (footnotes); not a launch check
+- verification/footnotes/FootnoteSyncDump.java: host feature/unit fixture (footnotes); not a launch check
+- verification/footnotes/footnote_sync.cjs: host feature/unit fixture (footnotes); not a launch check
+- verification/footnotes/plain-baseline.sha256: host feature/unit fixture (footnotes); not a launch check
+- verification/footnotes/run.sh: host feature/unit fixture (footnotes); not a launch check
+- verification/history_capacity/CapacityRestartProbe.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_capacity/HistoryCapacityCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_capacity/HistoryControlCodecCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_capacity/README.md: save/history/persistence test, Pat ruled no save tests
+- verification/history_capacity/run.sh: save/history/persistence test, Pat ruled no save tests
+- verification/history_capacity/run_restart.py: save/history/persistence test, Pat ruled no save tests
+- verification/history_catalog/HistoryCatalogCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_catalog/README.md: save/history/persistence test, Pat ruled no save tests
+- verification/history_catalog/run.sh: save/history/persistence test, Pat ruled no save tests
+- verification/history_diff/HistoryDiffCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_diff/README.md: save/history/persistence test, Pat ruled no save tests
+- verification/history_diff/run.sh: save/history/persistence test, Pat ruled no save tests
+- verification/history_executor/ExecutorCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_executor/ExecutorRestartProbe.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_executor/README.md: save/history/persistence test, Pat ruled no save tests
+- verification/history_executor/run.sh: save/history/persistence test, Pat ruled no save tests
+- verification/history_executor/run_restart.py: save/history/persistence test, Pat ruled no save tests
+- verification/history_index/HistoryIndexCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_index/README.md: save/history/persistence test, Pat ruled no save tests
+- verification/history_index/run.sh: save/history/persistence test, Pat ruled no save tests
+- verification/history_maintenance/IntentCodecCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_maintenance/MaintenanceRecoveryCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_maintenance/MaintenanceRestartProbe.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_maintenance/README.md: save/history/persistence test, Pat ruled no save tests
+- verification/history_maintenance/run.sh: save/history/persistence test, Pat ruled no save tests
+- verification/history_maintenance/run_restart.py: save/history/persistence test, Pat ruled no save tests
+- verification/history_operation_data/OperationDataCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_operation_data/README.md: save/history/persistence test, Pat ruled no save tests
+- verification/history_operation_data/run.sh: save/history/persistence test, Pat ruled no save tests
+- verification/history_operations/ClosePrefixCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_operations/OperationQuiescenceCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_operations/OperationRestartProbe.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_operations/OperationTerminalCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_operations/README.md: save/history/persistence test, Pat ruled no save tests
+- verification/history_operations/run.sh: save/history/persistence test, Pat ruled no save tests
+- verification/history_operations/run_restart.py: save/history/persistence test, Pat ruled no save tests
+- verification/history_pins/HistoryPinsCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_pins/PinLifecycleCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_pins/PinMaintenanceProbe.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_pins/PinManifestCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_pins/PinRestartProbe.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_pins/README.md: save/history/persistence test, Pat ruled no save tests
+- verification/history_pins/run.sh: save/history/persistence test, Pat ruled no save tests
+- verification/history_pins/run_restart.py: save/history/persistence test, Pat ruled no save tests
+- verification/history_planner/HistoryPressureCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_planner/HistoryPrunerCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_planner/README.md: save/history/persistence test, Pat ruled no save tests
+- verification/history_planner/run.sh: save/history/persistence test, Pat ruled no save tests
+- verification/history_quota/README.md: save/history/persistence test, Pat ruled no save tests
+- verification/history_retention/HistoryGraphCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_retention/README.md: save/history/persistence test, Pat ruled no save tests
+- verification/history_retention/run.sh: save/history/persistence test, Pat ruled no save tests
+- verification/history_ui/CaptureRaceCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_ui/HistoryControllerCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_ui/PLAN.md: save/history/persistence test, Pat ruled no save tests
+- verification/history_ui/README.md: save/history/persistence test, Pat ruled no save tests
+- verification/history_ui/run.sh: save/history/persistence test, Pat ruled no save tests
+- verification/history_ui_integration/ExtractHistoryMethods.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_ui_integration/HistoryActionsCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_ui_integration/MainActivity.template: save/history/persistence test, Pat ruled no save tests
+- verification/history_ui_integration/PLAN.md: save/history/persistence test, Pat ruled no save tests
+- verification/history_ui_integration/README.md: save/history/persistence test, Pat ruled no save tests
+- verification/history_ui_integration/run.sh: save/history/persistence test, Pat ruled no save tests
+- verification/history_ui_integration/run_mutations.py: save/history/persistence test, Pat ruled no save tests
+- verification/history_ui_integration/stubs/android/R.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_ui_integration/stubs/android/view/View.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_ui_integration/stubs/android/view/ViewGroup.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_ui_integration/stubs/android/widget/ArrayAdapter.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_ui_integration/stubs/android/widget/EditText.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_ui_integration/stubs/android/widget/ScrollView.java: save/history/persistence test, Pat ruled no save tests
+- verification/history_ui_integration/stubs/android/widget/TextView.java: save/history/persistence test, Pat ruled no save tests
+- verification/json_explorer/JsonDocumentIndexCheck.java: host feature/unit fixture (json_explorer); not a launch check
+- verification/json_explorer/JsonInspectorNoteIdentityCheck.java: host feature/unit fixture (json_explorer); not a launch check
+- verification/json_explorer/JsonNodeLocatorTest.java: host feature/unit fixture (json_explorer); not a launch check
+- verification/json_explorer/JsonRawSearchHitCheck.java: host feature/unit fixture (json_explorer); not a launch check
+- verification/json_explorer/JsonReaderSelectionCheck.java: host feature/unit fixture (json_explorer); not a launch check
+- verification/json_explorer/JsonStreamingEngineCheck.java: host feature/unit fixture (json_explorer); not a launch check
+- verification/json_explorer/JsonUtf8BomCheck.java: host feature/unit fixture (json_explorer); not a launch check
+- verification/json_explorer/extract_crash.py: host feature/unit fixture (json_explorer); not a launch check
+- verification/json_explorer/run_bom.sh: host feature/unit fixture (json_explorer); not a launch check
+- verification/json_explorer/run_document_index.sh: host feature/unit fixture (json_explorer); not a launch check
+- verification/json_explorer/run_json_note_identity.sh: host feature/unit fixture (json_explorer); not a launch check
+- verification/json_explorer/run_raw_hit.sh: host feature/unit fixture (json_explorer); not a launch check
+- verification/json_explorer/run_selection.sh: host feature/unit fixture (json_explorer); not a launch check
+- verification/json_explorer/run_streaming_engine.sh: host feature/unit fixture (json_explorer); not a launch check
+- verification/line_index/LineIndexBenchmark.java: host feature/unit fixture (line_index); not a launch check
+- verification/line_index/LineIndexCheck.java: host feature/unit fixture (line_index); not a launch check
+- verification/line_index/LineIndexMemoryCheck.java: host feature/unit fixture (line_index); not a launch check
+- verification/line_index/README.md: host feature/unit fixture (line_index); not a launch check
+- verification/line_index/benchmark-2026-10-14.csv: host feature/unit fixture (line_index); not a launch check
+- verification/line_index/extract.py: host feature/unit fixture (line_index); not a launch check
+- verification/line_index/run.sh: host feature/unit fixture (line_index); not a launch check
+- verification/local_protection_policy/LocalProtectionPolicyCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/local_protection_policy/README.md: save/history/persistence test, Pat ruled no save tests
+- verification/local_protection_policy/run.sh: save/history/persistence test, Pat ruled no save tests
+- verification/local_protection_status/LocalProtectionStatusCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/local_protection_status/README.md: save/history/persistence test, Pat ruled no save tests
+- verification/local_protection_status/run.sh: save/history/persistence test, Pat ruled no save tests
+- verification/malformed_renderer/Probe.java: host feature/unit fixture (malformed_renderer); not a launch check
+- verification/malformed_renderer/run.sh: host feature/unit fixture (malformed_renderer); not a launch check
+- verification/markdown_notes/AnnotationToneCheck.java: host feature/unit fixture (markdown_notes); not a launch check
+- verification/markdown_notes/MarkdownNoteIdentityCheck.java: host feature/unit fixture (markdown_notes); not a launch check
+- verification/markdown_notes/MarkdownNoteScriptCheck.java: host feature/unit fixture (markdown_notes); not a launch check
+- verification/markdown_notes/MarkdownNoteScriptDump.java: host feature/unit fixture (markdown_notes); not a launch check
+- verification/markdown_notes/dom_contract.cjs: host feature/unit fixture (markdown_notes); not a launch check
+- verification/markdown_notes/run_identity.sh: host feature/unit fixture (markdown_notes); not a launch check
+- verification/markdown_notes/run_script.sh: host feature/unit fixture (markdown_notes); not a launch check
+- verification/mode_behavior/AppearanceBehaviorTest.java: host feature/unit fixture (mode_behavior); not a launch check
+- verification/mode_behavior/AppearanceHarness.template: host feature/unit fixture (mode_behavior); not a launch check
+- verification/mode_behavior/ExtractAppearance.java: host feature/unit fixture (mode_behavior); not a launch check
+- verification/mode_behavior/ExtractLabels.java: host feature/unit fixture (mode_behavior); not a launch check
+- verification/mode_behavior/ExtractMethods.java: host feature/unit fixture (mode_behavior); not a launch check
+- verification/mode_behavior/LabelBehaviorTest.java: host feature/unit fixture (mode_behavior); not a launch check
+- verification/mode_behavior/LabelHarness.template: host feature/unit fixture (mode_behavior); not a launch check
+- verification/mode_behavior/ModeBehaviorTest.java: host feature/unit fixture (mode_behavior); not a launch check
+- verification/mode_behavior/ModeHarness.template: host feature/unit fixture (mode_behavior); not a launch check
+- verification/mode_behavior/README.md: host feature/unit fixture (mode_behavior); not a launch check
+- verification/mode_behavior/run.sh: host feature/unit fixture (mode_behavior); not a launch check
+- verification/native_terminal_validation/NativeTerminalValidationCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/native_terminal_validation/README.md: save/history/persistence test, Pat ruled no save tests
+- verification/native_terminal_validation/run.sh: save/history/persistence test, Pat ruled no save tests
+- verification/native_terminal_workspace/NativeTerminalWorkspaceCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/native_terminal_workspace/README.md: save/history/persistence test, Pat ruled no save tests
+- verification/native_terminal_workspace/latest-output.txt: save/history/persistence test, Pat ruled no save tests
+- verification/native_terminal_workspace/run.sh: save/history/persistence test, Pat ruled no save tests
+- verification/navigation_choices/NavigationChoicesCheck.java: host feature/unit fixture (navigation_choices); not a launch check
+- verification/navigation_choices/check_release_identity.py: host feature/unit fixture (navigation_choices); not a launch check
+- verification/navigation_choices/run.sh: host feature/unit fixture (navigation_choices); not a launch check
+- verification/navigation_ui/ExtractNavigation.java: host feature/unit fixture (navigation_ui); not a launch check
+- verification/navigation_ui/MainActivity.template: host feature/unit fixture (navigation_ui); not a launch check
+- verification/navigation_ui/NavigationUiCheck.java: host feature/unit fixture (navigation_ui); not a launch check
+- verification/navigation_ui/native_smoke.py: emulator feature smoke (command palette, outline, recents, rotation, revoke); not a minimal launch check, needs archived Actions workflow
+- verification/navigation_ui/reader_links_smoke.py: emulator feature test for footnotes/autolinks in Read mode
+- verification/navigation_ui/run.sh: host feature/unit fixture (navigation_ui); not a launch check
+- verification/outline_navigation/ExtractOutline.java: host feature/unit fixture (outline_navigation); not a launch check
+- verification/outline_navigation/MainActivity.template: host feature/unit fixture (outline_navigation); not a launch check
+- verification/outline_navigation/OutlineCheck.java: host feature/unit fixture (outline_navigation); not a launch check
+- verification/outline_navigation/README.md: host feature/unit fixture (outline_navigation); not a launch check
+- verification/outline_navigation/baseline-2026-10-15.txt: host feature/unit fixture (outline_navigation); not a launch check
+- verification/outline_navigation/baseline/ExtractOutline.java: host feature/unit fixture (outline_navigation); not a launch check
+- verification/outline_navigation/baseline/MainActivity.template: host feature/unit fixture (outline_navigation); not a launch check
+- verification/outline_navigation/baseline/OutlineCheck.java: host feature/unit fixture (outline_navigation); not a launch check
+- verification/outline_navigation/run.sh: host feature/unit fixture (outline_navigation); not a launch check
+- verification/preview_behavior/ExtractPreview.java: host feature/unit fixture (preview_behavior); not a launch check
+- verification/preview_behavior/PLAN.md: host feature/unit fixture (preview_behavior); not a launch check
+- verification/preview_behavior/PreviewBehavior.java: host feature/unit fixture (preview_behavior); not a launch check
+- verification/preview_behavior/PreviewBenchmark.java: host feature/unit fixture (preview_behavior); not a launch check
+- verification/preview_behavior/PreviewHarness.template: host feature/unit fixture (preview_behavior); not a launch check
+- verification/preview_behavior/README.md: host feature/unit fixture (preview_behavior); not a launch check
+- verification/preview_behavior/baseline-2026-10-14.csv: host feature/unit fixture (preview_behavior); not a launch check
+- verification/preview_behavior/changed-2026-10-14.csv: host feature/unit fixture (preview_behavior); not a launch check
+- verification/preview_behavior/run.sh: host feature/unit fixture (preview_behavior); not a launch check
+- verification/preview_behavior/run_benchmark.sh: host feature/unit fixture (preview_behavior); not a launch check
+- verification/preview_navigation/BlockingMarkdownRenderer.java: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/ExtractNavigation.java: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/ExtractPrint.java: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/MainActivity.template: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/NavigationCheck.java: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/PrintActivity.template: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/PrintCheck.java: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/PrintRenderCheck.java: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/README.md: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/WrapBenchmark.java: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/baseline-116b180.txt: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/baseline-navigation-116b180.txt: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/options-before-capture-fix.txt: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/print-hazards-2026-10-15.txt: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/print_stubs/android/app/Activity.java: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/print_stubs/android/net/Uri.java: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/print_stubs/android/os/Bundle.java: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/print_stubs/android/os/CancellationSignal.java: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/print_stubs/android/os/Handler.java: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/print_stubs/android/os/Looper.java: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/print_stubs/android/os/ParcelFileDescriptor.java: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/print_stubs/android/os/SystemClock.java: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/print_stubs/android/print/FrameworkCallbacks.java: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/print_stubs/android/print/PageRange.java: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/print_stubs/android/print/PrintAttributes.java: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/print_stubs/android/print/PrintDocumentAdapter.java: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/print_stubs/android/print/PrintJob.java: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/print_stubs/android/print/PrintManager.java: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/print_stubs/android/webkit/ValueCallback.java: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/print_stubs/android/webkit/WebResourceError.java: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/print_stubs/android/webkit/WebResourceRequest.java: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/print_stubs/android/webkit/WebResourceResponse.java: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/print_stubs/android/webkit/WebSettings.java: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/print_stubs/android/webkit/WebView.java: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/print_stubs/android/webkit/WebViewClient.java: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/probe-bound-before-guard.txt: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/run.sh: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/run_benchmark.sh: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/run_print.sh: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/scroll-state-before-guard.txt: host feature/unit fixture (preview_navigation); not a launch check
+- verification/preview_navigation/wrapping-2026-10-15.csv: host feature/unit fixture (preview_navigation); not a launch check
+- verification/print_layout/PrintLayoutCheck.java: host feature/unit fixture (print_layout); not a launch check
+- verification/print_layout/README.md: host feature/unit fixture (print_layout); not a launch check
+- verification/print_layout/pdf_check.py: host feature/unit fixture (print_layout); not a launch check
+- verification/print_layout/run.sh: host feature/unit fixture (print_layout); not a launch check
+- verification/protected_saves_ui/ExtractProtectedSaves.java: save/history/persistence test, Pat ruled no save tests
+- verification/protected_saves_ui/Intent.java: save/history/persistence test, Pat ruled no save tests
+- verification/protected_saves_ui/ProtectedHarness.template: save/history/persistence test, Pat ruled no save tests
+- verification/protected_saves_ui/ProtectedSavesCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/protected_saves_ui/README.md: save/history/persistence test, Pat ruled no save tests
+- verification/protected_saves_ui/latest-output.txt: save/history/persistence test, Pat ruled no save tests
+- verification/protected_saves_ui/run.sh: save/history/persistence test, Pat ruled no save tests
+- verification/protection_restart/RestartProbe.java: save/history/persistence test, Pat ruled no save tests
+- verification/protection_restart/run.py: save/history/persistence test, Pat ruled no save tests
+- verification/protection_restart/run.sh: save/history/persistence test, Pat ruled no save tests
+- verification/protection_store/AndroidDurabilityCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/protection_store/CompletionReservationCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/protection_store/CompletionRestartProbe.java: save/history/persistence test, Pat ruled no save tests
+- verification/protection_store/ProtectionMemoryProbe.java: save/history/persistence test, Pat ruled no save tests
+- verification/protection_store/ProtectionStoreCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/protection_store/README.md: save/history/persistence test, Pat ruled no save tests
+- verification/protection_store/run.sh: save/history/persistence test, Pat ruled no save tests
+- verification/protection_store/run_adapter.sh: save/history/persistence test, Pat ruled no save tests
+- verification/protection_store/run_completion_restart.py: save/history/persistence test, Pat ruled no save tests
+- verification/protection_store/run_memory.sh: save/history/persistence test, Pat ruled no save tests
+- verification/protection_store/stubs/android/system/ErrnoException.java: save/history/persistence test, Pat ruled no save tests
+- verification/protection_store/stubs/android/system/Os.java: save/history/persistence test, Pat ruled no save tests
+- verification/protection_store/stubs/android/system/OsConstants.java: save/history/persistence test, Pat ruled no save tests
+- verification/protection_store/stubs/android/system/StructStat.java: save/history/persistence test, Pat ruled no save tests
+- verification/reader_layout.cjs: optional Playwright browser layout probe
+- verification/reader_positions/PLAN.md: host feature/unit fixture (reader_positions); not a launch check
+- verification/reader_positions/README.md: host feature/unit fixture (reader_positions); not a launch check
+- verification/reader_positions/ReaderPositionCheck.java: host feature/unit fixture (reader_positions); not a launch check
+- verification/reader_positions/latest-output.txt: host feature/unit fixture (reader_positions); not a launch check
+- verification/reader_positions/run.sh: host feature/unit fixture (reader_positions); not a launch check
+- verification/reader_typography/Capture.java: host feature/unit fixture (reader_typography); not a launch check
+- verification/reader_typography/README.md: host feature/unit fixture (reader_typography); not a launch check
+- verification/reader_typography/ReaderTypographyCheck.java: host feature/unit fixture (reader_typography); not a launch check
+- verification/reader_typography/run.sh: host feature/unit fixture (reader_typography); not a launch check
+- verification/reader_typography/theme-0.html: host feature/unit fixture (reader_typography); not a launch check
+- verification/reader_typography/theme-1.html: host feature/unit fixture (reader_typography); not a launch check
+- verification/reader_typography/theme-2.html: host feature/unit fixture (reader_typography); not a launch check
+- verification/reader_typography/theme-3.html: host feature/unit fixture (reader_typography); not a launch check
+- verification/reader_typography/theme-4.html: host feature/unit fixture (reader_typography); not a launch check
+- verification/reader_typography/theme-5.html: host feature/unit fixture (reader_typography); not a launch check
+- verification/reader_typography/theme-6.html: host feature/unit fixture (reader_typography); not a launch check
+- verification/reader_typography/theme-7.html: host feature/unit fixture (reader_typography); not a launch check
+- verification/reader_typography/theme-8.html: host feature/unit fixture (reader_typography); not a launch check
+- verification/reader_typography_ui/ExtractReaderUi.java: host feature/unit fixture (reader_typography_ui); not a launch check
+- verification/reader_typography_ui/README.md: host feature/unit fixture (reader_typography_ui); not a launch check
+- verification/reader_typography_ui/ReaderExportCheck.java: host feature/unit fixture (reader_typography_ui); not a launch check
+- verification/reader_typography_ui/ReaderExportHarness.template: host feature/unit fixture (reader_typography_ui); not a launch check
+- verification/reader_typography_ui/ReaderPreviewCheck.java: host feature/unit fixture (reader_typography_ui); not a launch check
+- verification/reader_typography_ui/ReaderUiCheck.java: host feature/unit fixture (reader_typography_ui); not a launch check
+- verification/reader_typography_ui/ReaderUiHarness.template: host feature/unit fixture (reader_typography_ui); not a launch check
+- verification/reader_typography_ui/latest-output.txt: host feature/unit fixture (reader_typography_ui); not a launch check
+- verification/reader_typography_ui/run.sh: host feature/unit fixture (reader_typography_ui); not a launch check
+- verification/recents_integrity/RecentStoreIntegrityCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/recents_integrity/run.sh: save/history/persistence test, Pat ruled no save tests
+- verification/recents_integrity/stubs/android/content/Context.java: save/history/persistence test, Pat ruled no save tests
+- verification/recents_integrity/stubs/android/content/SharedPreferences.java: save/history/persistence test, Pat ruled no save tests
+- verification/recovery_loader/ExtractMethods.java: save/history/persistence test, Pat ruled no save tests
+- verification/recovery_loader/MainActivity.template: save/history/persistence test, Pat ruled no save tests
+- verification/recovery_loader/README.md: save/history/persistence test, Pat ruled no save tests
+- verification/recovery_loader/RecoveryLoaderCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/recovery_loader/RecoveryUi.template: save/history/persistence test, Pat ruled no save tests
+- verification/recovery_loader/RecoveryUiCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/recovery_loader/run.sh: save/history/persistence test, Pat ruled no save tests
+- verification/recovery_loader/stubs/android/content/Context.java: save/history/persistence test, Pat ruled no save tests
+- verification/renderer_golden/NestedListKnownFailure.java: host feature/unit fixture (renderer_golden); not a launch check
+- verification/renderer_golden/RendererGolden.java: host feature/unit fixture (renderer_golden); not a launch check
+- verification/renderer_golden/TableDividerGolden.java: host feature/unit fixture (renderer_golden); not a launch check
+- verification/renderer_golden/run.sh: host feature/unit fixture (renderer_golden); not a launch check
+- verification/run_current_phone_checks.sh: approval-gated test runner wrapper, exists only to run tests
+- verification/run_existing_host_fixture.sh: approval-gated runner for renderer/behavior/splash unit fixtures
+- verification/run_host_checks.sh: approval-gated test runner wrapper, exists only to run tests
+- verification/run_safety_gates.sh: approval-gated test runner wrapper, exists only to run tests
+- verification/save_coordinator/ProtectionBenchmark.java: save/history/persistence test, Pat ruled no save tests
+- verification/save_coordinator/ProtectionMemoryProbe.java: save/history/persistence test, Pat ruled no save tests
+- verification/save_coordinator/README.md: save/history/persistence test, Pat ruled no save tests
+- verification/save_coordinator/SaveCoordinatorCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/save_coordinator/run.sh: save/history/persistence test, Pat ruled no save tests
+- verification/save_coordinator/run_memory.sh: save/history/persistence test, Pat ruled no save tests
+- verification/save_lifecycle/ExtractSaveMethods.java: save/history/persistence test, Pat ruled no save tests
+- verification/save_lifecycle/MainActivity.template: save/history/persistence test, Pat ruled no save tests
+- verification/save_lifecycle/README.md: save/history/persistence test, Pat ruled no save tests
+- verification/save_lifecycle/SaveLifecycleCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/save_lifecycle/run.sh: save/history/persistence test, Pat ruled no save tests
+- verification/search_hit_verifier/README.md: host feature/unit fixture (search_hit_verifier); not a launch check
+- verification/search_hit_verifier/SearchHitVerifierCheck.java: host feature/unit fixture (search_hit_verifier); not a launch check
+- verification/search_hit_verifier/run.sh: host feature/unit fixture (search_hit_verifier); not a launch check
+- verification/search_hit_verifier/stubs/android/os/Handler.java: host feature/unit fixture (search_hit_verifier); not a launch check
+- verification/select_checks.py: test selector/runner, exists only to run tests
+- verification/session_recovery/README.md: save/history/persistence test, Pat ruled no save tests
+- verification/session_recovery/SessionRecoveryCheck.java: save/history/persistence test, Pat ruled no save tests
+- verification/session_recovery/run.sh: save/history/persistence test, Pat ruled no save tests
+- verification/session_recovery/stubs/android/content/Context.java: save/history/persistence test, Pat ruled no save tests
+- verification/source_extraction/ParsedJavaSource.java: host feature/unit fixture (source_extraction); not a launch check
+- verification/source_extraction/ParsedJavaSourceCheck.java: host feature/unit fixture (source_extraction); not a launch check
+- verification/source_extraction/README.md: host feature/unit fixture (source_extraction); not a launch check
+- verification/source_extraction/run.sh: host feature/unit fixture (source_extraction); not a launch check
+- verification/split_resize/ExtractUi.java: host feature/unit fixture (split_resize); not a launch check
+- verification/split_resize/README.md: host feature/unit fixture (split_resize); not a launch check
+- verification/split_resize/SplitResizeControllerTest.java: host feature/unit fixture (split_resize); not a launch check
+- verification/split_resize/UiHarness.template: host feature/unit fixture (split_resize); not a launch check
+- verification/split_resize/UiTest.java: host feature/unit fixture (split_resize); not a launch check
+- verification/split_resize/run.sh: host feature/unit fixture (split_resize); not a launch check
+- verification/statistics/PLAN.md: host feature/unit fixture (statistics); not a launch check
+- verification/statistics/README.md: host feature/unit fixture (statistics); not a launch check
+- verification/statistics/StatisticsBehavior.java: host feature/unit fixture (statistics); not a launch check
+- verification/statistics/StatisticsDeliveryCheck.java: host feature/unit fixture (statistics); not a launch check
+- verification/statistics/delivery-red-2026-10-14.txt: host feature/unit fixture (statistics); not a launch check
+- verification/statistics/run.sh: host feature/unit fixture (statistics); not a launch check
+- verification/status_behavior/ExtractStatus.java: host feature/unit fixture (status_behavior); not a launch check
+- verification/status_behavior/StatusBehavior.java: host feature/unit fixture (status_behavior); not a launch check
+- verification/status_behavior/StatusHarness.template: host feature/unit fixture (status_behavior); not a launch check
+- verification/status_behavior/run.sh: host feature/unit fixture (status_behavior); not a launch check
+- verification/stubs/android/graphics/drawable/GradientDrawable.java: Android stubs used only by archived host fixtures
+- verification/syntax/README.md: host feature/unit fixture (syntax); not a launch check
+- verification/syntax/SchedulingCheck.java: host feature/unit fixture (syntax); not a launch check
+- verification/syntax/SyntaxBenchmark.java: host feature/unit fixture (syntax); not a launch check
+- verification/syntax/SyntaxCheck.java: host feature/unit fixture (syntax); not a launch check
+- verification/syntax/benchmark-2026-10-14.csv: host feature/unit fixture (syntax); not a launch check
+- verification/syntax/extract_schedule.py: host feature/unit fixture (syntax); not a launch check
+- verification/syntax/run.sh: host feature/unit fixture (syntax); not a launch check
+- verification/syntax/stubs/android/graphics/Color.java: host feature/unit fixture (syntax); not a launch check
+- verification/syntax/stubs/android/text/Editable.java: host feature/unit fixture (syntax); not a launch check
+- verification/syntax/stubs/android/text/style/BackgroundColorSpan.java: host feature/unit fixture (syntax); not a launch check
+- verification/syntax/stubs/android/text/style/CharacterStyle.java: host feature/unit fixture (syntax); not a launch check
+- verification/syntax/stubs/android/text/style/ForegroundColorSpan.java: host feature/unit fixture (syntax); not a launch check
+- verification/syntax/stubs/android/text/style/StyleSpan.java: host feature/unit fixture (syntax); not a launch check
+- verification/tab_switch_native/run.sh: emulator tab-switch and long-press close repro (RED baseline); only runs inside the archived rescue-native-smoke Actions workflow; its relaunch tab-restore step is the nearest resume check, flagged for Pat
+- verification/test_accessibility_contract.py: static source-string assertion test of a feature; not a launch check
+- verification/test_android_platform_contract.py: static source-string assertion test of a feature; not a launch check
+- verification/test_annotation_integrity.py: static source-string assertion test of a feature; not a launch check
+- verification/test_archive_output_integration.py: static source-string assertion test of a feature; not a launch check
+- verification/test_check_selection.py: test that checks the test selector (tests checking tests)
+- verification/test_current_source_guard.py: test of the source-guard checker (tests checking tests)
+- verification/test_document_link_routing.py: static source-string assertion test of a feature; not a launch check
+- verification/test_export_generation_snapshot.py: static source-string assertion test of a feature; not a launch check
+- verification/test_inspector_session_routing.py: static source-string assertion test of a feature; not a launch check
+- verification/test_json_current_search.py: static source-string assertion test of a feature; not a launch check
+- verification/test_json_note_integration.py: static source-string assertion test of a feature; not a launch check
+- verification/test_json_reading_parity.py: static source-string assertion test of a feature; not a launch check
+- verification/test_json_structured_search.py: static source-string assertion test of a feature; not a launch check
+- verification/test_markdown_notes_integration.py: static source-string assertion test of a feature; not a launch check
+- verification/test_search_result_return.py: static source-string assertion test of a feature; not a launch check
+- verification/test_sidecar_publication.py: static source-string assertion test of a feature; not a launch check
+- verification/test_unified_all_roots_search.py: static source-string assertion test of a feature; not a launch check
+- verification/test_unified_search_state.py: static source-string assertion test of a feature; not a launch check
+- verification/workspace_directory_loader/README.md: host feature/unit fixture (workspace_directory_loader); not a launch check
+- verification/workspace_directory_loader/WorkspaceDirectoryLoaderCheck.java: host feature/unit fixture (workspace_directory_loader); not a launch check
+- verification/workspace_directory_loader/run.sh: host feature/unit fixture (workspace_directory_loader); not a launch check
+- verification/workspace_directory_loader/stubs/android/os/CancellationSignal.java: host feature/unit fixture (workspace_directory_loader); not a launch check
+- verification/workspace_directory_loader/stubs/android/os/Looper.java: host feature/unit fixture (workspace_directory_loader); not a launch check
+- verification/workspace_favorites/FavoritesCheck.java: host feature/unit fixture (workspace_favorites); not a launch check
+- verification/workspace_favorites/README.md: host feature/unit fixture (workspace_favorites); not a launch check
+- verification/workspace_favorites/run.sh: host feature/unit fixture (workspace_favorites); not a launch check
+- verification/workspace_favorites/stubs/android/content/Context.java: host feature/unit fixture (workspace_favorites); not a launch check
+- verification/workspace_roots/README.md: host feature/unit fixture (workspace_roots); not a launch check
+- verification/workspace_roots/WorkspaceRootStoreCheck.java: host feature/unit fixture (workspace_roots); not a launch check
+- verification/workspace_roots/run.sh: host feature/unit fixture (workspace_roots); not a launch check
+- verification/workspace_roots/stubs/android/content/ContentResolver.java: host feature/unit fixture (workspace_roots); not a launch check
+- verification/workspace_roots/stubs/android/content/Context.java: host feature/unit fixture (workspace_roots); not a launch check
+- verification/workspace_roots/stubs/android/content/SharedPreferences.java: host feature/unit fixture (workspace_roots); not a launch check
+- verification/workspace_roots/stubs/android/content/UriPermission.java: host feature/unit fixture (workspace_roots); not a launch check
+- verification/workspace_search/README.md: host feature/unit fixture (workspace_search); not a launch check
+- verification/workspace_search/WorkspaceSearchCheck.java: host feature/unit fixture (workspace_search); not a launch check
+- verification/workspace_search/run.sh: host feature/unit fixture (workspace_search); not a launch check
+- verification/workspace_search/stubs/android/content/ContentResolver.java: host feature/unit fixture (workspace_search); not a launch check
+- verification/workspace_search_loader/README.md: host feature/unit fixture (workspace_search_loader); not a launch check
+- verification/workspace_search_loader/WorkspaceSearchLoaderCheck.java: host feature/unit fixture (workspace_search_loader); not a launch check
+- verification/workspace_search_loader/run.sh: host feature/unit fixture (workspace_search_loader); not a launch check
+- verification/workspace_search_loader/stubs/android/content/Context.java: host feature/unit fixture (workspace_search_loader); not a launch check
+- verification/workspace_search_loader/stubs/android/os/Handler.java: host feature/unit fixture (workspace_search_loader); not a launch check
+- verification/workspace_search_ui/ExtractSearchUi.java: host feature/unit fixture (workspace_search_ui); not a launch check
+- verification/workspace_search_ui/README.md: host feature/unit fixture (workspace_search_ui); not a launch check
+- verification/workspace_search_ui/SearchHarness.template: host feature/unit fixture (workspace_search_ui); not a launch check
+- verification/workspace_search_ui/SearchUiCheck.java: host feature/unit fixture (workspace_search_ui); not a launch check
+- verification/workspace_search_ui/latest-output.txt: host feature/unit fixture (workspace_search_ui); not a launch check
+- verification/workspace_search_ui/run.sh: host feature/unit fixture (workspace_search_ui); not a launch check
+- verification/workspace_search_ui/stubs/android/content/ContentResolver.java: host feature/unit fixture (workspace_search_ui); not a launch check
+- verification/workspace_search_ui/stubs/android/text/InputFilter.java: host feature/unit fixture (workspace_search_ui); not a launch check
+- verification/workspace_search_ui/stubs/android/widget/Button.java: host feature/unit fixture (workspace_search_ui); not a launch check
+- verification/workspace_search_ui/stubs/android/widget/EditText.java: host feature/unit fixture (workspace_search_ui); not a launch check
+- verification/workspace_tree_reader/README.md: host feature/unit fixture (workspace_tree_reader); not a launch check
+- verification/workspace_tree_reader/WorkspaceTreeReaderCheck.java: host feature/unit fixture (workspace_tree_reader); not a launch check
+- verification/workspace_tree_reader/run.sh: host feature/unit fixture (workspace_tree_reader); not a launch check
+- verification/workspace_tree_reader/stubs/android/content/ContentResolver.java: host feature/unit fixture (workspace_tree_reader); not a launch check
+- verification/workspace_tree_reader/stubs/android/database/Cursor.java: host feature/unit fixture (workspace_tree_reader); not a launch check
+- verification/workspace_tree_reader/stubs/android/net/Uri.java: host feature/unit fixture (workspace_tree_reader); not a launch check
+- verification/workspace_tree_reader/stubs/android/os/CancellationSignal.java: host feature/unit fixture (workspace_tree_reader); not a launch check
+- verification/workspace_tree_reader/stubs/android/os/OperationCanceledException.java: host feature/unit fixture (workspace_tree_reader); not a launch check
+- verification/workspace_tree_reader/stubs/android/provider/DocumentsContract.java: host feature/unit fixture (workspace_tree_reader); not a launch check
+- verification/workspace_ui/ExtractWorkspace.java: host feature/unit fixture (workspace_ui); not a launch check
+- verification/workspace_ui/README.md: host feature/unit fixture (workspace_ui); not a launch check
+- verification/workspace_ui/ReaderPlacesUiCheck.java: host feature/unit fixture (workspace_ui); not a launch check
+- verification/workspace_ui/WorkspaceFavoritesUiCheck.java: host feature/unit fixture (workspace_ui); not a launch check
+- verification/workspace_ui/WorkspaceHarness.template: host feature/unit fixture (workspace_ui); not a launch check
+- verification/workspace_ui/WorkspaceUiCheck.java: host feature/unit fixture (workspace_ui); not a launch check
+- verification/workspace_ui/latest-output.txt: host feature/unit fixture (workspace_ui); not a launch check
+- verification/workspace_ui/run.sh: host feature/unit fixture (workspace_ui); not a launch check
+- verification/workspace_ui/stubs/android/R.java: host feature/unit fixture (workspace_ui); not a launch check
+- verification/workspace_ui/stubs/android/content/ContentResolver.java: host feature/unit fixture (workspace_ui); not a launch check
+- verification/workspace_ui/stubs/android/content/Context.java: host feature/unit fixture (workspace_ui); not a launch check
+- verification/workspace_ui/stubs/android/content/Intent.java: host feature/unit fixture (workspace_ui); not a launch check
+- verification/workspace_ui/stubs/android/graphics/drawable/GradientDrawable.java: host feature/unit fixture (workspace_ui); not a launch check
+- verification/workspace_ui/stubs/android/os/Build.java: host feature/unit fixture (workspace_ui); not a launch check
+- verification/workspace_ui/stubs/android/os/CancellationSignal.java: host feature/unit fixture (workspace_ui); not a launch check
+- verification/workspace_ui/stubs/android/os/Handler.java: host feature/unit fixture (workspace_ui); not a launch check
+- verification/workspace_ui/stubs/android/text/InputFilter.java: host feature/unit fixture (workspace_ui); not a launch check
+- verification/workspace_ui/stubs/android/view/View.java: host feature/unit fixture (workspace_ui); not a launch check
+- verification/workspace_ui/stubs/android/view/ViewGroup.java: host feature/unit fixture (workspace_ui); not a launch check
+- verification/workspace_ui/stubs/android/widget/ArrayAdapter.java: host feature/unit fixture (workspace_ui); not a launch check
+- verification/workspace_ui/stubs/android/widget/Button.java: host feature/unit fixture (workspace_ui); not a launch check
+- verification/workspace_ui/stubs/android/widget/EditText.java: host feature/unit fixture (workspace_ui); not a launch check
+- verification/workspace_ui/stubs/android/widget/LinearLayout.java: host feature/unit fixture (workspace_ui); not a launch check
+- verification/workspace_ui/stubs/android/widget/ScrollView.java: host feature/unit fixture (workspace_ui); not a launch check
+- verification/workspace_ui/stubs/android/widget/TextView.java: host feature/unit fixture (workspace_ui); not a launch check
+- verification/workspace_ui/stubs/android/widget/Toast.java: host feature/unit fixture (workspace_ui); not a launch check
+- .github/workflows/downloads-contrast-proof.yml: GitHub Actions workflow whose only job is running tests/checks; Actions banned unless Pat asks
+- .github/workflows/downloads-recents-native.yml: GitHub Actions workflow whose only job is running tests/checks; Actions banned unless Pat asks
+- .github/workflows/host-regression.yml: GitHub Actions workflow whose only job is running tests/checks; Actions banned unless Pat asks
+- .github/workflows/moonshot-native-proof.yml: GitHub Actions workflow whose only job is running tests/checks; Actions banned unless Pat asks
+- .github/workflows/rescue-native-smoke.yml: GitHub Actions workflow whose only job is running tests/checks; Actions banned unless Pat asks
+- .github/workflows/rescue-ui-current-phone.yml: GitHub Actions workflow whose only job is running tests/checks; Actions banned unless Pat asks
+
+## Edits to kept files
+
+- `.github/workflows/json-explorer-unsigned.yml`: removed the approval-gated "Host regression checks" step (it ran archived fixtures). The unsigned build and artifact upload are unchanged.
+- `.github/workflows/unsigned-rescue-proof.yml`: removed the three approval-gated test steps at the end. The unsigned build, package check and artifact upload are unchanged.
+- `.github/workflows/moonshot-recovery-verify.yml`: removed the `host` and `android` test jobs and their dispatch inputs. The `recover` source job is unchanged.
+- `verification/first_signed_phone_candidate.sh` was left untouched (signing recipe). Its optional block that runs `verification/run_current_phone_checks.sh` when arguments are passed now points at an archived file; run it with no arguments.

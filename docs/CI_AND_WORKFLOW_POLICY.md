@@ -1,3 +1,5 @@
+> **Test purge 2026-12-12.** All tests, runners, the selector and test-only workflows referenced below were archived to `Scrap/test-purge-20261212/` under Pat's Dec 9 2026 bare-minimum rule. See [TEST_SELECTION.md](TEST_SELECTION.md). References below are historical.
+
 ## Current execution rule, 2026-12-04
 
 Every test below requires actual Pat approval for a real deliverable and a named minimal scope. Reuse existing evidence. Historical aggregate recipes are archived; active wrappers require explicit approved check IDs. Ordinary builds, source recovery and signing are separate from test execution. Production does not wait for test consent. Preserve original signer, source identity and user data.

@@ -72,33 +72,3 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Provide host fixture discovery tool
-        if: ${{ inputs.pat_approved == true }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends ripgrep
-          rg --version
-
-      - name: Provision pinned host test dependencies
-        if: ${{ inputs.pat_approved == true }}
-        shell: bash
-        run: bash verification/setup_host_deps.sh
-
-      - name: Verify changed Favorites and Bookmarks journeys
-        if: ${{ inputs.pat_approved == true }}
-        env:
-          PAT_TEST_APPROVED: '1'
-        shell: bash
-        run: |
-          set -euo pipefail
-          bash verification/document_io/run.sh
-          bash verification/workspace_favorites/run.sh
-          bash verification/downloads_browser/run.sh
-          bash verification/workspace_ui/run.sh
-          bash verification/workspace_search_ui/run.sh
-          bash verification/reader_positions/run.sh
-          bash verification/mode_behavior/run.sh
-          bash verification/save_lifecycle/run.sh --safety
-          echo 'Focused interaction/safety regression only. Full current-phone suite NOT RUN on this UI revision; deferred portable suite NOT RUN; real Fold7 acceptance NOT RUN.' >> "$GITHUB_STEP_SUMMARY"

@@ -1,17 +1,13 @@
-# Delivery-specific verification
+# Verification, current state (2026-12-12)
 
-Production, fixes, content, commits, merges and checkpoints require no tests. Pat must approve actual test execution and its smallest useful scope before a requested deliverable. Reuse valid evidence. A flag records consent already given; it does not grant it.
+Pat's Dec 9 2026 rule: the literal bare minimum of testing. Duplicate, redundant and prove-a-point tests are archived. The only check wanted is the one right before a deliverable that confirms the app builds and launches without crashing. No save tests unless Pat asks. No GitHub Actions unless Pat asks. No new tests unless Pat asks.
 
-The optional planner `python3 verification/select_checks.py --base <relevant-source>` only suggests candidates. Unknown paths never trigger a full-suite fallback. Suggestions about compilation are not production obligations.
+## Kept
 
-After actual approval, pass the exact approved IDs:
+Nothing. Markdown Desk has no launch check outside GitHub Actions. The only install-and-launch smoke lived inside the test-only workflow `rescue-native-smoke.yml`, which is archived with the rest.
 
-```bash
-PAT_TEST_APPROVED=1 python3 verification/select_checks.py --run --checks 'workspace_search::run.sh'
-```
+Build, packaging and signing are not tests and stay in place: `apps/MarkdownDesk/build.sh`, `verification/compile_unsigned.sh`, `verification/setup_host_deps.sh`, `verification/first_signed_phone_candidate.sh` and `verification/device_context.py`.
 
-The host/current-phone/safety wrappers accept the same explicit ID list. Empty lists, unknown IDs and archived checks are rejected before execution. Manual workflows pass the approved ID list as data and propagate the approval acknowledgement to selected runners. Direct shell, Python, Java and JavaScript test entrypoints also require approval. Builds, source inspection, source export, checkpointing and signing utilities remain independently available.
+## Archived
 
-See [the December 4 static inventory audit](maintenance/TEST_INVENTORY_20261204.md) for retained checks, archived files, reasons and restoration boundaries. `Scrap/testing-20261204` is outside active discovery and catalog selection. Restore only a specifically relevant archived check for an approved scope, review its expectations and dependencies first, then update the catalog. Do not run archived aggregate recipes as a substitute for selecting checks.
-
-The checks establish their named behavior only. Host fixtures cannot establish actual Fold, WebView, provider or device behavior. Stop when the approved question is resolved; no automatic broader retry or permanent regression-test mandate.
+Every former test, fixture, runner, selector, catalog and test-only workflow is in `Scrap/test-purge-20261212/`, at its original relative path. See [WHY.md](../Scrap/test-purge-20261212/WHY.md) for one line per file. The earlier Dec 4 archive is `Scrap/testing-20261204/`. Restore a file only when Pat asks for that test, by moving it back to its original path.

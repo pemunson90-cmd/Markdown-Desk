@@ -55,19 +55,6 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$APK" | grep -E "package:|sdkVersion:|targetSdkVersion:"
           sha256sum "$APK"
 
-      - name: Host regression checks
-        if: ${{ inputs.pat_approved == true }}
-        env:
-          PAT_TEST_APPROVED: '1'
-        shell: bash
-        run: |
-          set -euo pipefail
-          bash verification/setup_host_deps.sh
-          bash verification/document_io/run.sh
-          bash verification/navigation_choices/run.sh
-          bash verification/reader_positions/run.sh
-          echo "Host checks are not Android emulator or Fold7 acceptance." >> "$GITHUB_STEP_SUMMARY"
-
       - name: Upload unsigned APK for private, canonical local signing
         if: success()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

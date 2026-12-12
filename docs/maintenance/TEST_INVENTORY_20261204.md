@@ -1,3 +1,5 @@
+> **Superseded 2026-12-12.** Every check listed as retained below was archived under Pat's Dec 9 2026 bare-minimum rule. See [TEST_SELECTION.md](../TEST_SELECTION.md) and `Scrap/test-purge-20261212/WHY.md`. This file is historical.
+
 # Static testing inventory audit, 2026-12-04
 
 Base source: `b5e11fb5889d7423df4661872a77e03d9c720e3b`. Static source, manifest and diff review only. No tests, builds, emulators or applications executed.

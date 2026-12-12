@@ -20,21 +20,11 @@ export ANDROID_PLATFORM=android-37.0
 export ANDROID_BUILD_TOOLS=36.1.0
 ```
 
-If the host JAR is missing, `bash verification/setup_host_deps.sh` downloads it once from Maven Central and checks SHA-256 `dfb7bae2f404cfe0b72b4d23944698cb716b7665171812a0a4d0f5926c0fac79`. Subsequent tests use local inputs. Do not fetch replacements or change the dependency because its version looks old without identifying a relevant incompatibility or defect.
+If the host JAR is missing, `bash verification/setup_host_deps.sh` downloads it once from Maven Central and checks SHA-256 `dfb7bae2f404cfe0b72b4d23944698cb716b7665171812a0a4d0f5926c0fac79`. It is a host-only input kept for the build/export workflow. Do not fetch replacements or change the dependency because its version looks old without identifying a relevant incompatibility or defect.
 
-## Choose verification for the change
+## Verification
 
-Follow the testing stop rule in [AGENTS.md](../AGENTS.md). Use affected maintained suites, reuse valid prior results, and stop when the selected checks pass. Documentation edits need wording/link/diff review, not app compilation. The broad `run_current_phone_checks.sh` is an integration/release gate, not the default response to every edit. `run_host_checks.sh` additionally includes the deferred cross-install private-state families and is not the ordinary current-phone gate.
-
-For changed Android code/resources when a full source compile is relevant:
-
-```bash
-bash verification/compile_native_sources_only.sh
-```
-
-This runs API37 AAPT2 resource compilation/linking, generated `R.java`, Java compilation, and D8 without producing an installable APK. Its disposable outputs are removed. It proves source compilation, not physical Fold behavior or file-provider behavior.
-
-Do not use GitHub Actions without explicit owner authorization. Browser layout probes are optional host diagnostics and may need a separately provisioned Playwright installation; they do not establish Android WebView acceptance.
+There is no maintained test suite. Pat's Dec 9 2026 bare-minimum rule archived every test, runner, selector and test-only workflow to `Scrap/test-purge-20261212/` (see [TEST_SELECTION.md](TEST_SELECTION.md)). The former compile-only gate `verification/compile_native_sources_only.sh` is archived there too; `bash apps/MarkdownDesk/build.sh --unsigned <name>` (or `verification/compile_unsigned.sh`) already compiles the full app. Do not write or run tests unless Pat asks, and do not use GitHub Actions without explicit owner authorization.
 
 ## New signed builds
 
