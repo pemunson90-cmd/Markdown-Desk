@@ -31,3 +31,5 @@ local.properties
 /verification/rendered/
 
 **/__pycache__/
+
+/verification/launch_check/target/

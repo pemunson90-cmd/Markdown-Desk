@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Launch check harness only (2026-12-15). Not part of the APK build. Run through run.sh. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.example.markdowndesk</groupId>
+  <artifactId>launch-check</artifactId>
+  <version>1</version>
+  <properties>
+    <maven.compiler.release>17</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <app.build>${project.basedir}/../../apps/MarkdownDesk/build</app.build>
+  </properties>
+  <dependencies>
+    <!-- The app as build.sh compiled it, and the Android SDK it compiles against. -->
+    <dependency><groupId>local</groupId><artifactId>markdown-desk-classes</artifactId><version>1</version><scope>system</scope><systemPath>${app.build}/classes.jar</systemPath></dependency>
+    <dependency><groupId>local</groupId><artifactId>android</artifactId><version>37</version><scope>system</scope><systemPath>${env.ANDROID_SDK_ROOT}/platforms/android-37.0/android.jar</systemPath></dependency>
+    <dependency><groupId>junit</groupId><artifactId>junit</artifactId><version>4.13.2</version><scope>test</scope></dependency>
+    <dependency><groupId>org.robolectric</groupId><artifactId>robolectric</artifactId><version>4.17</version><scope>test</scope>
+      <!-- Android library (aar) parts: run.sh unpacks their classes into build/launch-check-deps. -->
+      <exclusions>
+        <exclusion><groupId>androidx.test</groupId><artifactId>monitor</artifactId></exclusion>
+        <exclusion><groupId>androidx.test.espresso</groupId><artifactId>espresso-idling-resource</artifactId></exclusion>
+      </exclusions>
+    </dependency>
+  </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.14.0</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.4</version>
+        <configuration>
+          <additionalClasspathElements>
+            <additionalClasspathElement>${app.build}/launch-check-config</additionalClasspathElement>
+            <additionalClasspathElement>${app.build}/launch-check-deps/monitor.jar</additionalClasspathElement>
+            <additionalClasspathElement>${app.build}/launch-check-deps/espresso-idling-resource.jar</additionalClasspathElement>
+            <additionalClasspathElement>${app.build}/launch-check-deps/tracing.jar</additionalClasspathElement>
+          </additionalClasspathElements>
+          <systemPropertyVariables>
+            <robolectric.dependency.repo.url>https://maven-central.storage-download.googleapis.com/maven2</robolectric.dependency.repo.url>
+          </systemPropertyVariables>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>
